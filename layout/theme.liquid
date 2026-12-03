@@ -94,6 +94,17 @@
     {{ content_for_layout }}
     {% section 'footer' %}
 
+    {% if request.page_type == 'page' and page.handle == 'our-project' %}
+      {% sections 'project-one-header-group' %}
+      {{ content_for_layout }}
+      {% section 'project-one-footer' %}
+
+    {% else %}
+      {% sections 'header-group' %}
+      {{ content_for_layout }}
+      {% section 'footer' %}
+    {% endif %}
+
     <script src="{{ 'product-form.js' | asset_url }}" defer="defer"></script>
     <script src="{{ 'pubsub.js' | asset_url }}" defer="defer"></script>
     <script src="{{ 'constants.js' | asset_url }}" defer="defer"></script>
