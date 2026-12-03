@@ -42,6 +42,11 @@
 
     {% if request.page_type == 'page' and page.handle == 'our-project' %}
       {{ 'project-one.css' | asset_url | stylesheet_tag }}
+      {{ 'all.min.css' | asset_url | stylesheet_tag }}
+      {{ 'aos.css' | asset_url | stylesheet_tag }}
+      {{ 'magnific-popup.css' | asset_url | stylesheet_tag }}
+      {{ 'bootstrap.min.css' | asset_url | stylesheet_tag }}
+      {{ 'swiper-bundle.min' | asset_url | stylesheet_tag }}
     {% else %}
       {{ 'slick.css' | asset_url | stylesheet_tag }}
       {{ 'style.css' | asset_url | stylesheet_tag }}
