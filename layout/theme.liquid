@@ -40,9 +40,13 @@
 
     {% include 'social-meta-tags' %}
 
-    {{ 'slick.css' | asset_url | stylesheet_tag }}
-    {{ 'style.css' | asset_url | stylesheet_tag }}
-    {{ 'font.css' | asset_url | stylesheet_tag }}
+    {% if request.page_type == 'page' and page.handle == 'our-project' %}
+      {{ 'project-one.css' | asset_url | stylesheet_tag }}
+    {% else %}
+      {{ 'slick.css' | asset_url | stylesheet_tag }}
+      {{ 'style.css' | asset_url | stylesheet_tag }}
+      {{ 'font.css' | asset_url | stylesheet_tag }}
+    {% endif %}
 
     {{ content_for_header }}
 
@@ -83,10 +87,6 @@
     >
 
     <script src="{{ 'predictive-search.js' | asset_url }}" defer="defer"></script>
-
-    {% if request.page_type == 'page' and page.handle == 'our-project' %}
-      {{ 'project-one.css' | asset_url | stylesheet_tag }}
-    {% endif %}
   </head>
 
   <body class="template-{{ template | split: '.' | first }} body">
