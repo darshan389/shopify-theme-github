@@ -15,6 +15,7 @@
     },
     "subscription_product_YKh48N": {
       "type": "subscription-product",
+      "disabled": true,
       "name": "Subscripition Product",
       "settings": {}
     }
