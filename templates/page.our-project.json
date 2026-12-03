@@ -12,15 +12,9 @@
     "main": {
       "type": "main-page",
       "settings": {}
-    },
-    "subscription_product_YKh48N": {
-      "type": "subscription-product",
-      "name": "Subscripition Product",
-      "settings": {}
     }
   },
   "order": [
-    "main",
-    "subscription_product_YKh48N"
+    "main"
   ]
 }
