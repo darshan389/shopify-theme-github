@@ -90,9 +90,9 @@
   </head>
 
   <body class="template-{{ template | split: '.' | first }} body">
-    {% sections 'header-group' %}
+    {% comment %} {% sections 'header-group' %}
     {{ content_for_layout }}
-    {% section 'footer' %}
+    {% section 'footer' %} {% endcomment %}
 
     {% if request.page_type == 'page' and page.handle == 'our-project' %}
       {% sections 'project-one-header-group' %}
