@@ -83,6 +83,10 @@
     >
 
     <script src="{{ 'predictive-search.js' | asset_url }}" defer="defer"></script>
+
+    {% if request.page_type == 'page' and page.handle == 'our-project' %}
+      {{ 'project-one.css' | asset_url | stylesheet_tag }}
+    {% endif %}
   </head>
 
   <body class="template-{{ template | split: '.' | first }} body">
@@ -102,6 +106,5 @@
     <script src="{{ 'facets.js' | asset_url }}" defer="defer"></script>
     <script src="{{ 'cart.js' | asset_url }}" defer="defer"></script>
     <script src="{{ 'quick-add.js' | asset_url }}" defer="defer"></script>
-    
   </body>
 </html>
