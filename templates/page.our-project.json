@@ -18,10 +18,40 @@
       "type": "pone-hero",
       "name": "Pone Hero",
       "settings": {}
+    },
+    "pone_marquee_TCRJ4R": {
+      "type": "pone-marquee",
+      "name": "Marquee Part",
+      "settings": {}
+    },
+    "pone_feather_collection_section_YDac4X": {
+      "type": "pone-feather-collection-section",
+      "name": "Feather Collection",
+      "settings": {}
+    },
+    "pone_image_with_text_7acBe3": {
+      "type": "pone-image-with-text",
+      "name": "Image with Text",
+      "settings": {}
+    },
+    "pone_fast_food_gallery_8RtFx8": {
+      "type": "pone-fast-food-gallery",
+      "name": "Fast Food Gallery",
+      "settings": {}
+    },
+    "pone_category_nxT7kw": {
+      "type": "pone-category",
+      "name": "Category Section",
+      "settings": {}
     }
   },
   "order": [
     "main",
-    "pone_hero_bWfbxY"
+    "pone_hero_bWfbxY",
+    "pone_marquee_TCRJ4R",
+    "pone_category_nxT7kw",
+    "pone_image_with_text_7acBe3",
+    "pone_feather_collection_section_YDac4X",
+    "pone_fast_food_gallery_8RtFx8"
   ]
 }
