@@ -1,0 +1,103 @@
+
+<div class="product-customizer">
+  <h2>Customize Your Design</h2>
+
+  <div id="customizer-canvas"></div>
+
+  <div class="customizer-controls">
+    <button type="button" id="add-text">Add Text</button>
+    <button type="button" id="remove-text">Remove Text</button>
+    <button type="button" id="download-design">Download Design</button>
+  </div>
+</div>
+
+<script src="https://unpkg.com/konva@10/konva.min.js"></script>
+
+<style>
+  .product-customizer {
+    max-width: 700px;
+    margin: 30px auto;
+    text-align: center;
+  }
+
+  #customizer-canvas {
+    width: 100%;
+    max-width: 500px;
+    margin: 20px auto;
+    border: 1px solid #ddd;
+  }
+
+  .customizer-controls {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .customizer-controls button {
+    padding: 12px 20px;
+    cursor: pointer;
+  }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+  const container = document.getElementById('customizer-canvas');
+
+  if (!container || !window.Konva) return;
+
+  const stage = new Konva.Stage({
+    container: 'customizer-canvas',
+    width: 500,
+    height: 400
+  });
+
+  const layer = new Konva.Layer();
+  stage.add(layer);
+
+  const text = new Konva.Text({
+    x: 150,
+    y: 150,
+    text: 'Your Custom Text',
+    fontSize: 28,
+    fill: '#333',
+    draggable: true
+  });
+
+  layer.add(text);
+  layer.draw();
+
+  document.getElementById('add-text').addEventListener('click', function () {
+    const newText = new Konva.Text({
+      x: 100,
+      y: 100,
+      text: 'New Text',
+      fontSize: 24,
+      fill: '#000',
+      draggable: true
+    });
+
+    layer.add(newText);
+    layer.draw();
+  });
+
+  document.getElementById('remove-text').addEventListener('click', function () {
+    text.destroy();
+    layer.draw();
+  });
+
+  document.getElementById('download-design').addEventListener('click', function () {
+    const dataURL = stage.toDataURL({
+      pixelRatio: 2
+    });
+
+    const link = document.createElement('a');
+    link.download = 'my-custom-design.png';
+    link.href = dataURL;
+    link.click();
+  });
+
+});
+</script>
+
