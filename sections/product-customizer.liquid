@@ -1264,11 +1264,26 @@
         /* CALCULATE CIRCULAR SLOT POSITIONS */
 
         function getSlotPosition(index) {
-          const angle = ((-90 + (360 / slotCount) * index) * Math.PI) / 180;
+          const positions = [
+            { x: 0, y: 1 }, // 1. Bottom Center
+            { x: 0.5, y: 0.87 }, // 2. Bottom Right
+            { x: 0.87, y: 0.5 }, // 3. Right
+            { x: 1, y: 0 }, // 4. Top Right
+            { x: 0.87, y: -0.5 }, // 5. Upper Right
+            { x: 0.5, y: -0.87 }, // 6. Upper Side
+            { x: 0, y: -1 }, // 7. Top Center
+            { x: -0.5, y: -0.87 }, // 8. Upper Left
+            { x: -0.87, y: -0.5 }, // 9. Left
+            { x: -1, y: 0 }, // 10. Middle Left
+            { x: -0.87, y: 0.5 }, // 11. Bottom Left
+            { x: -0.5, y: 0.87 }, // 12. Lower Left
+          ];
+
+          const position = positions[index % positions.length];
 
           return {
-            x: CENTER + radius * Math.cos(angle),
-            y: CENTER + radius * Math.sin(angle),
+            x: CENTER + radius * position.x,
+            y: CENTER + radius * position.y,
           };
         }
 
