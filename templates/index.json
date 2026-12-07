@@ -18,7 +18,7 @@
         "base_image": "shopify://shop_images/bracelet-Astrid-Bold-new-clasp_g.avif",
         "collection": "product",
         "slot_count": 9,
-        "circle_radius": 34,
+        "circle_radius": 35,
         "item_size": 90,
         "background_color": "#ffffff"
       }
