@@ -1260,8 +1260,10 @@
         const SIZE = 800;
         const CENTER = SIZE / 2;
 
-        const radius = (SIZE * Number(root.dataset.radius)) / 100;
-        const itemSize = Number(root.dataset.itemSize);
+        // Make selected product images larger and bring their circular slots closer.
+        // Adjust these two multipliers if you want to fine-tune the layout.
+        const radius = ((SIZE * Number(root.dataset.radius)) / 100) * 0.85;
+        const itemSize = Number(root.dataset.itemSize) * 1.25;
         const slotCount = Number(root.dataset.slots);
 
         // Image must be dropped close to a valid slot.
