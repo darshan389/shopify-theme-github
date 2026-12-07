@@ -16,7 +16,7 @@
         "heading": "Create Your Own Design",
         "description": "Select your favourite products and create your own combination.",
         "base_image": "shopify://shop_images/bracelet-Astrid-Bold-new-clasp_g.avif",
-        "collection": "product",
+        "collection": "charms",
         "slot_count": 9,
         "circle_radius": 35,
         "item_size": 90,
