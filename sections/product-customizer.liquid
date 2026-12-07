@@ -1,116 +1,892 @@
 
-<div class="product-customizer">
-  <h2>Customize Your Design</h2>
+{% comment %}
+  Multi Product Image Customizer using Konva.js
+{% endcomment %}
 
-  <div id="customizer-canvas"></div>
+<div id="product-customizer-{{ section.id }}" class="product-customizer">
 
-  <div class="customizer-controls">
-    <button type="button" id="add-text">Add Text</button>
-    <button type="button" id="remove-text">Remove Text</button>
-    <button type="button" id="download-design">Download Design</button>
+  <div class="customizer-heading">
+    <h2>{{ section.settings.heading }}</h2>
+    <p>{{ section.settings.description }}</p>
   </div>
+
+  <div class="customizer-layout">
+
+    <!-- LEFT: PRODUCT SELECTION -->
+    <div class="customizer-products">
+
+      <h3>Select Products</h3>
+
+      {% assign selected_collection = section.settings.collection %}
+
+      {% if selected_collection != blank %}
+
+        <div class="customizer-product-grid">
+
+          {% for product in selected_collection.products limit: section.settings.product_limit %}
+
+            {% if product.featured_image != blank %}
+
+              <div
+                class="customizer-product"
+                draggable="true"
+                data-product-id="{{ product.id }}"
+                data-product-title="{{ product.title | escape }}"
+                data-product-image="{{ product.featured_image | image_url: width: 1000 }}"
+              >
+
+                <div class="customizer-product-image">
+                  <img
+                    src="{{ product.featured_image | image_url: width: 400 }}"
+                    alt="{{ product.title | escape }}"
+                    loading="lazy"
+                    width="400"
+                    height="400"
+                  >
+                </div>
+
+                <div class="customizer-product-info">
+                  <p>{{ product.title }}</p>
+
+                  <button type="button" class="add-product-to-canvas">
+                    + Add to Design
+                  </button>
+                </div>
+
+              </div>
+
+            {% endif %}
+
+          {% endfor %}
+
+        </div>
+
+      {% else %}
+
+        <p>Please select a collection in the section settings.</p>
+
+      {% endif %}
+
+    </div>
+
+
+    <!-- RIGHT: DESIGN CANVAS -->
+    <div class="customizer-editor">
+
+      <div class="customizer-toolbar">
+
+        <h3>Your Design</h3>
+
+        <div class="customizer-actions">
+
+          <button type="button" class="add-custom-text">
+            Add Text
+          </button>
+
+          <button type="button" class="delete-selected">
+            Delete
+          </button>
+
+          <button type="button" class="clear-canvas">
+            Clear All
+          </button>
+
+        </div>
+
+      </div>
+
+      <div class="customizer-canvas-wrapper">
+
+        <div class="customizer-canvas" id="customizer-stage-{{ section.id }}">
+        </div>
+
+      </div>
+
+      <div class="customizer-bottom">
+
+        <p>
+          Drag products here or click Add to Design.
+          Select an image to move, resize or rotate it.
+        </p>
+
+        <button type="button" class="download-design">
+          Download Final Design
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
 </div>
 
-<script src="https://unpkg.com/konva@10/konva.min.js"></script>
 
 <style>
-  .product-customizer {
-    max-width: 700px;
-    margin: 30px auto;
-    text-align: center;
+
+#product-customizer-{{ section.id }} {
+  width: 100%;
+  padding: 50px 20px;
+  background: {{ section.settings.background_color }};
+  box-sizing: border-box;
+}
+
+#product-customizer-{{ section.id }} * {
+  box-sizing: border-box;
+}
+
+#product-customizer-{{ section.id }} .customizer-heading {
+  text-align: center;
+  margin-bottom: 35px;
+}
+
+#product-customizer-{{ section.id }} .customizer-heading h2 {
+  margin: 0 0 10px;
+  font-size: 30px;
+}
+
+#product-customizer-{{ section.id }} .customizer-heading p {
+  margin: 0;
+  font-size: 15px;
+}
+
+#product-customizer-{{ section.id }} .customizer-layout {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 25px;
+  max-width: 1450px;
+  margin: auto;
+  align-items: start;
+}
+
+/* PRODUCT PANEL */
+
+#product-customizer-{{ section.id }} .customizer-products {
+  padding: 20px;
+  background: #fff;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+}
+
+#product-customizer-{{ section.id }} .customizer-products h3,
+#product-customizer-{{ section.id }} .customizer-toolbar h3 {
+  margin: 0 0 18px;
+  font-size: 19px;
+}
+
+#product-customizer-{{ section.id }} .customizer-product-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+
+#product-customizer-{{ section.id }} .customizer-product {
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid #e5e5e5;
+  border-radius: 6px;
+  cursor: grab;
+  transition: border-color .2s ease;
+}
+
+#product-customizer-{{ section.id }} .customizer-product:hover {
+  border-color: #777;
+}
+
+#product-customizer-{{ section.id }} .customizer-product:active {
+  cursor: grabbing;
+}
+
+#product-customizer-{{ section.id }} .customizer-product-image {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: #f7f7f7;
+}
+
+#product-customizer-{{ section.id }} .customizer-product-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+#product-customizer-{{ section.id }} .customizer-product-info {
+  padding-top: 10px;
+  text-align: center;
+}
+
+#product-customizer-{{ section.id }} .customizer-product-info p {
+  font-size: 13px;
+  margin: 0 0 10px;
+}
+
+#product-customizer-{{ section.id }} .add-product-to-canvas {
+  width: 100%;
+  padding: 9px 5px;
+  border: 0;
+  background: #333;
+  color: #fff;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+/* EDITOR */
+
+#product-customizer-{{ section.id }} .customizer-editor {
+  min-width: 0;
+  background: #fff;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  padding: 20px;
+}
+
+#product-customizer-{{ section.id }} .customizer-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-bottom: 18px;
+}
+
+#product-customizer-{{ section.id }} .customizer-toolbar h3 {
+  margin: 0;
+}
+
+#product-customizer-{{ section.id }} .customizer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#product-customizer-{{ section.id }} .customizer-actions button {
+  padding: 9px 12px;
+  background: #333;
+  color: #fff;
+  border: 0;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+#product-customizer-{{ section.id }} .customizer-actions .clear-canvas {
+  background: #777;
+}
+
+#product-customizer-{{ section.id }} .customizer-canvas-wrapper {
+  width: 100%;
+  overflow: hidden;
+  border: 1px dashed #aaa;
+  background: #f5f2ed;
+}
+
+#product-customizer-{{ section.id }} .customizer-canvas {
+  width: 100%;
+  aspect-ratio: 9 / 5.6;
+  position: relative;
+}
+
+#product-customizer-{{ section.id }} .customizer-canvas canvas {
+  display: block;
+}
+
+#product-customizer-{{ section.id }} .customizer-bottom {
+  text-align: center;
+  padding-top: 20px;
+}
+
+#product-customizer-{{ section.id }} .customizer-bottom p {
+  font-size: 13px;
+  color: #666;
+}
+
+#product-customizer-{{ section.id }} .download-design {
+  padding: 13px 25px;
+  border: 0;
+  background: #333;
+  color: #fff;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+/* RESPONSIVE */
+
+@media screen and (max-width: 900px) {
+
+  #product-customizer-{{ section.id }} .customizer-layout {
+    grid-template-columns: 1fr;
   }
 
-  #customizer-canvas {
+  #product-customizer-{{ section.id }} .customizer-products {
+    order: 1;
+  }
+
+  #product-customizer-{{ section.id }} .customizer-editor {
+    order: 2;
+  }
+
+}
+
+@media screen and (max-width: 600px) {
+
+  #product-customizer-{{ section.id }} {
+    padding: 30px 12px;
+  }
+
+  #product-customizer-{{ section.id }} .customizer-heading h2 {
+    font-size: 23px;
+  }
+
+  #product-customizer-{{ section.id }} .customizer-editor {
+    padding: 12px;
+  }
+
+  #product-customizer-{{ section.id }} .customizer-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  #product-customizer-{{ section.id }} .customizer-actions {
     width: 100%;
-    max-width: 500px;
-    margin: 20px auto;
-    border: 1px solid #ddd;
   }
 
-  .customizer-controls {
-    display: flex;
-    justify-content: center;
-    gap: 10px;
-    flex-wrap: wrap;
+  #product-customizer-{{ section.id }} .customizer-actions button {
+    flex: 1;
   }
 
-  .customizer-controls button {
-    padding: 12px 20px;
-    cursor: pointer;
-  }
+}
+
 </style>
 
+
 <script>
-document.addEventListener('DOMContentLoaded', function () {
 
-  const container = document.getElementById('customizer-canvas');
+(function () {
 
-  if (!container || !window.Konva) return;
+  const root = document.getElementById(
+    'product-customizer-{{ section.id }}'
+  );
 
-  const stage = new Konva.Stage({
-    container: 'customizer-canvas',
-    width: 500,
-    height: 400
-  });
+  if (!root || root.dataset.initialized === 'true') return;
 
-  const layer = new Konva.Layer();
-  stage.add(layer);
+  root.dataset.initialized = 'true';
 
-  const text = new Konva.Text({
-    x: 150,
-    y: 150,
-    text: 'Your Custom Text',
-    fontSize: 28,
-    fill: '#333',
-    draggable: true
-  });
+  /* LOAD KONVA */
 
-  layer.add(text);
-  layer.draw();
+  function loadKonva() {
 
-  document.getElementById('add-text').addEventListener('click', function () {
-    const newText = new Konva.Text({
-      x: 100,
-      y: 100,
-      text: 'New Text',
-      fontSize: 24,
-      fill: '#000',
-      draggable: true
+    return new Promise(function (resolve, reject) {
+
+      if (window.Konva) {
+        resolve();
+        return;
+      }
+
+      const existingScript = document.querySelector(
+        'script[data-konva-library]'
+      );
+
+      if (existingScript) {
+        existingScript.addEventListener('load', resolve, { once: true });
+        existingScript.addEventListener('error', reject, { once: true });
+        return;
+      }
+
+      const script = document.createElement('script');
+
+      script.src = 'https://unpkg.com/konva@10/konva.min.js';
+      script.dataset.konvaLibrary = 'true';
+
+      script.onload = resolve;
+      script.onerror = reject;
+
+      document.head.appendChild(script);
+
     });
 
-    layer.add(newText);
-    layer.draw();
-  });
+  }
 
-  document.getElementById('remove-text').addEventListener('click', function () {
-    text.destroy();
-    layer.draw();
-  });
 
-  document.getElementById('download-design').addEventListener('click', function () {
-    const dataURL = stage.toDataURL({
-      pixelRatio: 2
+  loadKonva().then(function () {
+
+    const canvasContainer = root.querySelector(
+      '.customizer-canvas'
+    );
+
+    if (!canvasContainer) return;
+
+    /* CREATE STAGE */
+
+    const STAGE_WIDTH = 900;
+    const STAGE_HEIGHT = 560;
+
+    const stage = new Konva.Stage({
+      container: canvasContainer,
+      width: STAGE_WIDTH,
+      height: STAGE_HEIGHT
     });
 
-    const link = document.createElement('a');
-    link.download = 'my-custom-design.png';
-    link.href = dataURL;
-    link.click();
+    const layer = new Konva.Layer();
+
+    stage.add(layer);
+
+
+    /* CANVAS BACKGROUND */
+
+    const background = new Konva.Rect({
+      x: 0,
+      y: 0,
+      width: STAGE_WIDTH,
+      height: STAGE_HEIGHT,
+      fill: '#f5f2ed',
+      listening: false
+    });
+
+    layer.add(background);
+
+
+    /* TRANSFORMER */
+
+    const transformer = new Konva.Transformer({
+      rotateEnabled: true,
+      keepRatio: true,
+      enabledAnchors: [
+        'top-left',
+        'top-right',
+        'bottom-left',
+        'bottom-right'
+      ],
+      borderStroke: '#333',
+      anchorStroke: '#333',
+      anchorFill: '#fff',
+      anchorSize: 9
+    });
+
+    layer.add(transformer);
+
+    let selectedNode = null;
+    let imageCounter = 0;
+
+
+    /* SELECT OBJECT */
+
+    function selectNode(node) {
+
+      selectedNode = node;
+
+      transformer.nodes(node ? [node] : []);
+
+      layer.draw();
+
+    }
+
+
+    /* ADD IMAGE TO CANVAS */
+
+    function addImageToCanvas(imageUrl, title) {
+
+      const image = new Image();
+
+      image.crossOrigin = 'anonymous';
+
+      image.onload = function () {
+
+        const maxSize = 250;
+
+        const ratio = Math.min(
+          maxSize / image.width,
+          maxSize / image.height,
+          1
+        );
+
+        const imageNode = new Konva.Image({
+
+          x: 100 + (imageCounter * 25) % 400,
+          y: 80 + (imageCounter * 25) % 250,
+
+          image: image,
+
+          width: image.width * ratio,
+          height: image.height * ratio,
+
+          draggable: true,
+
+          name: 'customizer-object',
+
+          title: title
+
+        });
+
+        imageCounter++;
+
+        layer.add(imageNode);
+
+        imageNode.on('click tap', function (event) {
+
+          event.cancelBubble = true;
+
+          selectNode(imageNode);
+
+        });
+
+        imageNode.on('dragstart', function () {
+          selectNode(imageNode);
+        });
+
+        selectNode(imageNode);
+
+        layer.draw();
+
+      };
+
+      image.onerror = function () {
+
+        alert('Unable to load this product image. Please try again.');
+
+      };
+
+      image.src = imageUrl;
+
+    }
+
+
+    /* ADD PRODUCT BUTTON */
+
+    const productCards = root.querySelectorAll(
+      '.customizer-product'
+    );
+
+    productCards.forEach(function (card) {
+
+      const imageUrl = card.dataset.productImage;
+
+      const title = card.dataset.productTitle;
+
+      const addButton = card.querySelector(
+        '.add-product-to-canvas'
+      );
+
+      addButton.addEventListener('click', function () {
+
+        addImageToCanvas(imageUrl, title);
+
+      });
+
+
+      /* HTML DRAG AND DROP */
+
+      card.addEventListener('dragstart', function (event) {
+
+        event.dataTransfer.setData(
+          'application/x-shopify-product-image',
+          JSON.stringify({
+            image: imageUrl,
+            title: title
+          })
+        );
+
+        event.dataTransfer.effectAllowed = 'copy';
+
+      });
+
+    });
+
+
+    /* DROP IMAGE ON CANVAS */
+
+    canvasContainer.addEventListener('dragover', function (event) {
+
+      event.preventDefault();
+
+      event.dataTransfer.dropEffect = 'copy';
+
+    });
+
+
+    canvasContainer.addEventListener('drop', function (event) {
+
+      event.preventDefault();
+
+      const productData = event.dataTransfer.getData(
+        'application/x-shopify-product-image'
+      );
+
+      if (!productData) return;
+
+      let product;
+
+      try {
+        product = JSON.parse(productData);
+      } catch (error) {
+        return;
+      }
+
+      const rect = canvasContainer.getBoundingClientRect();
+
+      const scaleX = STAGE_WIDTH / rect.width;
+      const scaleY = STAGE_HEIGHT / rect.height;
+
+      const dropX = (event.clientX - rect.left) * scaleX;
+      const dropY = (event.clientY - rect.top) * scaleY;
+
+      const image = new Image();
+
+      image.crossOrigin = 'anonymous';
+
+      image.onload = function () {
+
+        const maxSize = 250;
+
+        const ratio = Math.min(
+          maxSize / image.width,
+          maxSize / image.height,
+          1
+        );
+
+        const imageNode = new Konva.Image({
+
+          x: dropX,
+          y: dropY,
+
+          image: image,
+
+          width: image.width * ratio,
+          height: image.height * ratio,
+
+          draggable: true,
+
+          name: 'customizer-object'
+
+        });
+
+        imageCounter++;
+
+        layer.add(imageNode);
+
+        imageNode.on('click tap', function (e) {
+
+          e.cancelBubble = true;
+
+          selectNode(imageNode);
+
+        });
+
+        selectNode(imageNode);
+
+        layer.draw();
+
+      };
+
+      image.src = product.image;
+
+    });
+
+
+    /* ADD CUSTOM TEXT */
+
+    root.querySelector('.add-custom-text').addEventListener(
+      'click',
+      function () {
+
+        const textNode = new Konva.Text({
+
+          x: 200,
+          y: 200,
+
+          text: 'Your Custom Text',
+
+          fontSize: 35,
+
+          fontFamily: 'Arial',
+
+          fill: '#333',
+
+          draggable: true,
+
+          name: 'customizer-object'
+
+        });
+
+        layer.add(textNode);
+
+        textNode.on('click tap', function (event) {
+
+          event.cancelBubble = true;
+
+          selectNode(textNode);
+
+        });
+
+        selectNode(textNode);
+
+        layer.draw();
+
+      }
+    );
+
+
+    /* DELETE SELECTED OBJECT */
+
+    root.querySelector('.delete-selected').addEventListener(
+      'click',
+      function () {
+
+        if (!selectedNode) return;
+
+        selectedNode.destroy();
+
+        selectNode(null);
+
+        layer.draw();
+
+      }
+    );
+
+
+    /* CLEAR CANVAS */
+
+    root.querySelector('.clear-canvas').addEventListener(
+      'click',
+      function () {
+
+        layer.find('.customizer-object').forEach(function (node) {
+          node.destroy();
+        });
+
+        selectNode(null);
+
+        imageCounter = 0;
+
+        layer.draw();
+
+      }
+    );
+
+
+    /* DESELECT WHEN CLICKING EMPTY CANVAS */
+
+    stage.on('click tap', function (event) {
+
+      if (event.target === stage || event.target === background) {
+
+        selectNode(null);
+
+      }
+
+    });
+
+
+    /* DOWNLOAD FINAL DESIGN */
+
+    root.querySelector('.download-design').addEventListener(
+      'click',
+      function () {
+
+        if (layer.find('.customizer-object').length === 0) {
+
+          alert('Please add at least one product to your design.');
+
+          return;
+
+        }
+
+        const previousSelection = transformer.nodes();
+
+        transformer.nodes([]);
+
+        layer.draw();
+
+        try {
+
+          const dataURL = stage.toDataURL({
+            pixelRatio: 2,
+            mimeType: 'image/png'
+          });
+
+          const link = document.createElement('a');
+
+          link.download = 'my-shopify-custom-design.png';
+
+          link.href = dataURL;
+
+          link.click();
+
+        } catch (error) {
+
+          alert(
+            'Unable to export the design. Please check image permissions.'
+          );
+
+        }
+
+        transformer.nodes(previousSelection);
+
+        layer.draw();
+
+      }
+    );
+
+
+    /* INITIAL RENDER */
+
+    layer.draw();
+
+
+  }).catch(function () {
+
+    console.error('Konva.js could not be loaded.');
+
+    alert('Customizer library could not be loaded. Please refresh the page.');
+
   });
 
-});
+
+})();
+
 </script>
 
 
 {% schema %}
 {
-    "name": "Product Customize",
-    "settings":[],
-    "presets": [
-        {
-            "name": "Product Customize",
-            "category": "New"
-        }
-    ]
+  "name": "Product Image Customizer",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Create Your Own Design"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "Select your favourite products and create your own combination."
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Select Product Collection"
+    },
+    {
+      "type": "range",
+      "id": "product_limit",
+      "label": "Number of Products",
+      "min": 4,
+      "max": 50,
+      "step": 1,
+      "default": 12
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Section Background",
+      "default": "#ffffff"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product Image Customizer"
+    }
+  ]
 }
 {% endschema %}
