@@ -1262,13 +1262,13 @@
         addBaseImage(root.dataset.baseImage);
 
         /* CALCULATE CIRCULAR SLOT POSITIONS */
-
+        {% comment %} 1 2 12 3 11 4 10 5 9 6 8 7 {% endcomment %}
         function getSlotPosition(index) {
-          const positions = [
+          {% comment %} const positions = [
             { x: 0, y: 1 }, // 1. Bottom Center
             { x: 0.5, y: 0.87 }, // 2. Bottom Right
-            { x: 0.87, y: 0.5 }, // 3. Right
-            { x: 1, y: 0 }, // 4. Top Right
+            { x: 0.87, y: 0.5 }, // 3. Right   
+            { x: 1, y: 0 }, // 4. Top Right     
             { x: 0.87, y: -0.5 }, // 5. Upper Right
             { x: 0.5, y: -0.87 }, // 6. Upper Side
             { x: 0, y: -1 }, // 7. Top Center
@@ -1277,6 +1277,21 @@
             { x: -1, y: 0 }, // 10. Middle Left
             { x: -0.87, y: 0.5 }, // 11. Bottom Left
             { x: -0.5, y: 0.87 }, // 12. Lower Left
+          ]; {% endcomment %}
+          const positions = [
+            { x: 0, y: 1 }, // 1. Bottom Center
+            { x: 0.5, y: 0.87 }, // 2. Bottom Right
+            { x: -0.5, y: 0.87 }, // 12. Lower Left
+            { x: 0.87, y: 0.5 }, // 3. Right   
+            { x: -0.87, y: 0.5 }, // 11. Bottom Left
+            { x: 1, y: 0 }, // 4. Top Right     
+            { x: -1, y: 0 }, // 10. Middle Left
+            { x: 0.87, y: -0.5 }, // 5. Upper Right
+            { x: -0.87, y: -0.5 }, // 9. Left
+            { x: 0.5, y: -0.87 }, // 6. Upper Side
+            { x: -0.5, y: -0.87 }, // 8. Upper Left
+            { x: 0, y: -1 }, // 7. Top Center
+            
           ];
 
           const position = positions[index % positions.length];
