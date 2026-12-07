@@ -956,7 +956,15 @@
       <div class="circular-editor-header">
         <h3>Your Circular Design</h3>
 
-        <button type="button" class="circular-clear">Reset Design</button>
+        <div class="circular-editor-controls">
+          <div class="circular-zoom-controls" aria-label="Design zoom controls">
+            <button type="button" class="circular-zoom-out" aria-label="Zoom out">−</button>
+            <span class="circular-zoom-level">100%</span>
+            <button type="button" class="circular-zoom-in" aria-label="Zoom in">+</button>
+            <button type="button" class="circular-zoom-reset">Reset Zoom</button>
+          </div>
+          <button type="button" class="circular-clear">Reset Design</button>
+        </div>
       </div>
 
       <div class="circular-canvas-wrapper">
@@ -1084,6 +1092,46 @@
 
   #circular-customizer-{{ section.id }} .circular-editor-header h3 {
     margin: 0;
+  }
+
+  #circular-customizer-{{ section.id }} .circular-editor-controls {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  #circular-customizer-{{ section.id }} .circular-zoom-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  #circular-customizer-{{ section.id }} .circular-zoom-controls button {
+    min-width: 34px;
+    min-height: 34px;
+    padding: 6px 10px;
+    border: 1px solid #ddd;
+    background: #fff;
+    color: #333;
+    cursor: pointer;
+    border-radius: 4px;
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  #circular-customizer-{{ section.id }} .circular-zoom-controls .circular-zoom-reset {
+    font-size: 12px;
+    min-width: auto;
+  }
+
+  #circular-customizer-{{ section.id }} .circular-zoom-level {
+    min-width: 44px;
+    text-align: center;
+    font-size: 12px;
+    color: #555;
+    font-variant-numeric: tabular-nums;
   }
 
   #circular-customizer-{{ section.id }} .circular-clear {
@@ -1221,6 +1269,63 @@
           width: SIZE,
           height: SIZE,
         });
+
+        /*
+          FULL DESIGN ZOOM
+          Both layers are children of the stage, so the chair background
+          and every selected product image zoom together.
+          The stage's logical coordinates remain unchanged for slot swapping.
+        */
+        const MIN_ZOOM = 0.5;
+        const MAX_ZOOM = 2.5;
+        const ZOOM_STEP = 0.1;
+        let currentZoom = 1;
+
+        const zoomInButton = root.querySelector('.circular-zoom-in');
+        const zoomOutButton = root.querySelector('.circular-zoom-out');
+        const zoomResetButton = root.querySelector('.circular-zoom-reset');
+        const zoomLevel = root.querySelector('.circular-zoom-level');
+
+        function applyZoom(value) {
+          currentZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, value));
+
+          stage.scale({
+            x: currentZoom,
+            y: currentZoom
+          });
+
+          // Keep the zoom anchored to the center of the design.
+          stage.position({
+            x: CENTER * (1 - currentZoom),
+            y: CENTER * (1 - currentZoom)
+          });
+
+          if (zoomLevel) {
+            zoomLevel.textContent = Math.round(currentZoom * 100) + '%';
+          }
+
+          stage.batchDraw();
+        }
+
+        if (zoomInButton) {
+          zoomInButton.addEventListener('click', function () {
+            applyZoom(currentZoom + ZOOM_STEP);
+          });
+        }
+
+        if (zoomOutButton) {
+          zoomOutButton.addEventListener('click', function () {
+            applyZoom(currentZoom - ZOOM_STEP);
+          });
+        }
+
+        if (zoomResetButton) {
+          zoomResetButton.addEventListener('click', function () {
+            applyZoom(1);
+          });
+        }
+
+        applyZoom(1);
 
         const backgroundLayer = new Konva.Layer();
         const productLayer = new Konva.Layer();
@@ -1515,10 +1620,24 @@
           }
 
           try {
+            // Export the complete design at its original 100% view,
+            // regardless of the current on-screen zoom level.
+            const savedZoom = currentZoom;
+            const savedPosition = stage.position();
+
+            stage.scale({ x: 1, y: 1 });
+            stage.position({ x: 0, y: 0 });
+            stage.draw();
+
             const url = stage.toDataURL({
               pixelRatio: 2,
               mimeType: 'image/png',
             });
+
+            // Restore the user's preview zoom after creating the PNG.
+            stage.scale({ x: savedZoom, y: savedZoom });
+            stage.position(savedPosition);
+            stage.draw();
 
             const link = document.createElement('a');
 
@@ -1527,6 +1646,8 @@
 
             link.click();
           } catch (error) {
+            // Ensure the preview zoom is restored if export fails.
+            applyZoom(currentZoom);
             alert('Unable to export image. Please check image permissions.');
           }
         });
