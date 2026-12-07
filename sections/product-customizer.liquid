@@ -504,7 +504,7 @@
 
         /* CALCULATE CIRCULAR SLOT POSITIONS */
 
-        function getSlotPosition(index) {
+        {% comment %} function getSlotPosition(index) {
           const positions = [
             { x: 0, y: 1 }, // 1. Bottom Center
             { x: 0.5, y: 0.87 }, // 2. Bottom Right
@@ -525,6 +525,29 @@
           return {
             x: CENTER + radius * position.x,
             y: CENTER + radius * position.y,
+          };
+        } {% endcomment %}
+        /* CALCULATE CLOSER CHARM POSITIONS */
+
+        function getSlotPosition(index) {
+          const maxAngle = 75;
+          const totalPairs = Math.ceil((slotCount - 1) / 2);
+          const angleStep = maxAngle / totalPairs;
+
+          let angle = 0;
+
+          if (index > 0) {
+            const pairNumber = Math.ceil(index / 2);
+            const direction = index % 2 === 1 ? 1 : -1;
+
+            angle = pairNumber * angleStep * direction;
+          }
+
+          const radians = (angle * Math.PI) / 180;
+
+          return {
+            x: CENTER + radius * Math.sin(radians),
+            y: CENTER + radius * Math.cos(radians)
           };
         }
 
