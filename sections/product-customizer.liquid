@@ -1213,6 +1213,9 @@
         const itemSize = Number(root.dataset.itemSize);
         const slotCount = Number(root.dataset.slots);
 
+        // Image must be dropped close to a valid slot.
+        const SNAP_DISTANCE = Math.max(55, itemSize * 1.15);
+
         const stage = new Konva.Stage({
           container: container,
           width: SIZE,
@@ -1252,7 +1255,6 @@
             });
 
             backgroundLayer.add(baseNode);
-
             backgroundLayer.draw();
           };
 
@@ -1262,36 +1264,21 @@
         addBaseImage(root.dataset.baseImage);
 
         /* CALCULATE CIRCULAR SLOT POSITIONS */
-        {% comment %} 1 2 12 3 11 4 10 5 9 6 8 7 {% endcomment %}
+
         function getSlotPosition(index) {
-          {% comment %} const positions = [
-            { x: 0, y: 1 }, // 1. Bottom Center
-            { x: 0.5, y: 0.87 }, // 2. Bottom Right
-            { x: 0.87, y: 0.5 }, // 3. Right   
-            { x: 1, y: 0 }, // 4. Top Right     
-            { x: 0.87, y: -0.5 }, // 5. Upper Right
-            { x: 0.5, y: -0.87 }, // 6. Upper Side
-            { x: 0, y: -1 }, // 7. Top Center
-            { x: -0.5, y: -0.87 }, // 8. Upper Left
-            { x: -0.87, y: -0.5 }, // 9. Left
-            { x: -1, y: 0 }, // 10. Middle Left
-            { x: -0.87, y: 0.5 }, // 11. Bottom Left
-            { x: -0.5, y: 0.87 }, // 12. Lower Left
-          ]; {% endcomment %}
           const positions = [
             { x: 0, y: 1 }, // 1. Bottom Center
             { x: 0.5, y: 0.87 }, // 2. Bottom Right
-            { x: -0.5, y: 0.87 }, // 12. Lower Left
-            { x: 0.87, y: 0.5 }, // 3. Right   
-            { x: -0.87, y: 0.5 }, // 11. Bottom Left
-            { x: 1, y: 0 }, // 4. Top Right     
-            { x: -1, y: 0 }, // 10. Middle Left
-            { x: 0.87, y: -0.5 }, // 5. Upper Right
-            { x: -0.87, y: -0.5 }, // 9. Left
-            { x: 0.5, y: -0.87 }, // 6. Upper Side
-            { x: -0.5, y: -0.87 }, // 8. Upper Left
-            { x: 0, y: -1 }, // 7. Top Center
-            
+            { x: -0.5, y: 0.87 }, // 3. Bottom Left
+            { x: 0.87, y: 0.5 }, // 4. Right Lower
+            { x: -0.87, y: 0.5 }, // 5. Left Lower
+            { x: 1, y: 0 }, // 6. Right Center
+            { x: -1, y: 0 }, // 7. Left Center
+            { x: 0.87, y: -0.5 }, // 8. Upper Right
+            { x: -0.87, y: -0.5 }, // 9. Upper Left
+            { x: 0.5, y: -0.87 }, // 10. Upper Right Side
+            { x: -0.5, y: -0.87 }, // 11. Upper Left Side
+            { x: 0, y: -1 }, // 12. Top Center
           ];
 
           const position = positions[index % positions.length];
@@ -1302,10 +1289,10 @@
           };
         }
 
-        /* FIND NEAREST SLOT */
+        /* FIND NEAREST SLOT AND DISTANCE */
 
         function getNearestSlot(x, y) {
-          let nearestIndex = 0;
+          let nearestIndex = -1;
           let nearestDistance = Infinity;
 
           for (let i = 0; i < slotCount; i++) {
@@ -1319,7 +1306,10 @@
             }
           }
 
-          return nearestIndex;
+          return {
+            index: nearestIndex,
+            distance: nearestDistance,
+          };
         }
 
         /* PLACE IMAGE IN SLOT */
@@ -1342,7 +1332,6 @@
 
           if (freeSlot === -1) {
             alert('All circular positions are occupied. Please remove an image first.');
-
             return;
           }
 
@@ -1372,6 +1361,9 @@
 
             productLayer.add(imageNode);
 
+            // IMPORTANT: Enable custom drag and swap logic.
+            enableCircularDrag(imageNode);
+
             productLayer.draw();
           };
 
@@ -1386,30 +1378,10 @@
 
         function enableCircularDrag(node) {
           node.on('dragstart', function () {
+            // Remember the original slot.
             node.setAttr('previousSlot', node.getAttr('slotIndex'));
-          });
 
-          node.on('dragmove', function () {
-            const centerX = node.x() + node.width() / 2;
-            const centerY = node.y() + node.height() / 2;
-
-            const angle = Math.atan2(centerY - CENTER, centerX - CENTER);
-
-            /*
-          Keep image on circular track while dragging.
-          Only its angular position changes.
-        */
-
-            const dragAngle = angle;
-
-            const newX = CENTER + radius * Math.cos(dragAngle);
-            const newY = CENTER + radius * Math.sin(dragAngle);
-
-            node.position({
-              x: newX - node.width() / 2,
-              y: newY - node.height() / 2,
-            });
-
+            node.moveToTop();
             productLayer.batchDraw();
           });
 
@@ -1419,32 +1391,51 @@
             const centerX = node.x() + node.width() / 2;
             const centerY = node.y() + node.height() / 2;
 
-            const newSlot = getNearestSlot(centerX, centerY);
+            // Find the nearest valid circular slot.
+            const nearest = getNearestSlot(centerX, centerY);
 
+            const newSlot = nearest.index;
+
+            /*
+              If image is dropped too far from every slot,
+              return it to its original position.
+            */
+
+            if (newSlot === -1 || nearest.distance > SNAP_DISTANCE) {
+              positionNode(node, oldSlot);
+
+              productLayer.draw();
+              return;
+            }
+
+            // Dropped on the same slot.
             if (newSlot === oldSlot) {
               positionNode(node, oldSlot);
 
               productLayer.draw();
-
               return;
             }
 
-            const targetNode = slotNodes[newSlot];
-
             /*
-          SWAP TWO IMAGES
-        */
+              SWAP IMAGES
+
+              If target slot contains an image:
+              Exchange both image positions.
+
+              If target slot is empty:
+              Move the image to that empty slot.
+            */
+
+            const targetNode = slotNodes[newSlot];
 
             slotNodes[oldSlot] = targetNode;
             slotNodes[newSlot] = node;
 
             node.setAttr('slotIndex', newSlot);
-
             positionNode(node, newSlot);
 
             if (targetNode) {
               targetNode.setAttr('slotIndex', oldSlot);
-
               positionNode(targetNode, oldSlot);
             }
 
@@ -1520,7 +1511,6 @@
         root.querySelector('.circular-download').addEventListener('click', function () {
           if (!slotNodes.some(Boolean)) {
             alert('Please add products to your circular design.');
-
             return;
           }
 
