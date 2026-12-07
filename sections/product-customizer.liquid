@@ -973,7 +973,8 @@
 
       <div class="circular-editor-info">
         <p>
-          Drag products into the circle. Drag existing images to exchange their positions around the circular design.
+          Drag products into the circle. Drag existing images to exchange their positions. Zoom in, then drag an empty
+          area of the canvas to move the full design.
         </p>
 
         <button type="button" class="circular-download">Download Final Design</button>
@@ -1143,6 +1144,8 @@
   }
 
   #circular-customizer-{{ section.id }} .circular-canvas-wrapper {
+    cursor: grab;
+    touch-action: none;
     width: 100%;
     max-width: 760px;
     aspect-ratio: 1;
@@ -1268,6 +1271,33 @@
           container: container,
           width: SIZE,
           height: SIZE,
+          draggable: true,
+        });
+
+        // Pan the full design by dragging an empty area of the canvas.
+        // Product images remain individually draggable for slot swapping.
+        stage.dragBoundFunc(function (position) {
+          if (currentZoom <= 1) {
+            return {
+              x: CENTER * (1 - currentZoom),
+              y: CENTER * (1 - currentZoom),
+            };
+          }
+
+          const minPosition = SIZE * (1 - currentZoom);
+
+          return {
+            x: Math.max(minPosition, Math.min(0, position.x)),
+            y: Math.max(minPosition, Math.min(0, position.y)),
+          };
+        });
+
+        stage.on('dragstart', function () {
+          container.style.cursor = 'grabbing';
+        });
+
+        stage.on('dragend', function () {
+          container.style.cursor = 'grab';
         });
 
         /*
@@ -1291,13 +1321,13 @@
 
           stage.scale({
             x: currentZoom,
-            y: currentZoom
+            y: currentZoom,
           });
 
           // Keep the zoom anchored to the center of the design.
           stage.position({
             x: CENTER * (1 - currentZoom),
-            y: CENTER * (1 - currentZoom)
+            y: CENTER * (1 - currentZoom),
           });
 
           if (zoomLevel) {
