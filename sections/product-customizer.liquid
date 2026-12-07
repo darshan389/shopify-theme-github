@@ -364,8 +364,7 @@
         // Make selected product images larger and bring their circular slots closer.
         // Adjust these two multipliers if you want to fine-tune the layout.
         const radius = ((SIZE * Number(root.dataset.radius)) / 100) * 0.45;
-        const itemSize = Number(root.dataset.itemSize) * 1.25;
-        const IMAGE_GAP_SCALE = 0.85;
+        const itemSize = Number(root.dataset.itemSize) * 1.45;
 
         const slotCount = Number(root.dataset.slots);
 
@@ -524,8 +523,8 @@
           const position = positions[index % positions.length];
 
           return {
-            x: CENTER + radius * IMAGE_GAP_SCALE * position.x,
-            y: CENTER + radius * IMAGE_GAP_SCALE * position.y,
+            x: CENTER + radius * position.x,
+            y: CENTER + radius * position.y,
           };
         }
 
