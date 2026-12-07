@@ -355,9 +355,15 @@
       ],
       "name": "Multiple Grid",
       "settings": {}
+    },
+    "product_customizer_PCDj37": {
+      "type": "product-customizer",
+      "name": "Product Customize",
+      "settings": {}
     }
   },
   "order": [
+    "product_customizer_PCDj37",
     "hero_banner_JNcECA",
     "featured_collection_NCKLWq",
     "trending_featured_collection_hKfTmB",
