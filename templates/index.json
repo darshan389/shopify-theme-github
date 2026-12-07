@@ -19,7 +19,7 @@
         "collection": "product",
         "slot_count": 9,
         "circle_radius": 34,
-        "item_size": 50,
+        "item_size": 100,
         "background_color": "#ffffff"
       }
     },
