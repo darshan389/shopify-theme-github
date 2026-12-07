@@ -524,8 +524,8 @@
           const position = positions[index % positions.length];
 
           return {
-            x: CENTER + radius * position.x,
-            y: CENTER + radius * position.y,
+            x: CENTER + radius * IMAGE_GAP_SCALE * position.x,
+            y: CENTER + radius * IMAGE_GAP_SCALE * position.y,
           };
         }
 
