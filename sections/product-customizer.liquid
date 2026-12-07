@@ -363,13 +363,15 @@
 
         // Make selected product images larger and bring their circular slots closer.
         // Adjust these two multipliers if you want to fine-tune the layout.
+        
         {% comment %} const radius = ((SIZE * Number(root.dataset.radius)) / 100) * 0.25;
         const itemSize = Number(root.dataset.itemSize) * 1.45; {% endcomment %}
+        {% comment %} const slotCount = Number(root.dataset.slots); {% endcomment %}
+        
         const radius = ((SIZE * Number(root.dataset.radius)) / 100) * 0.45;
         const itemSize = Number(root.dataset.itemSize) * 1.25;
         const slotCount = Number(root.dataset.slots);
 
-        {% comment %} const slotCount = Number(root.dataset.slots); {% endcomment %}
 
         // Image must be dropped close to a valid slot.
         const SNAP_DISTANCE = Math.max(55, itemSize * 3.15);
