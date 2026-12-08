@@ -379,6 +379,11 @@
         const existing = document.querySelector('script[data-konva-library]');
 
         if (existing) {
+          if (window.Konva) {
+            resolve();
+            return;
+          }
+
           existing.addEventListener('load', resolve, { once: true });
           existing.addEventListener('error', reject, { once: true });
           return;
@@ -406,19 +411,22 @@
         /* DESIGN SETTINGS */
 
         const radius = ((SIZE * Number(root.dataset.radius)) / 100) * 0.45;
-
         const itemSize = Number(root.dataset.itemSize) * 1.25;
         const slotCount = Number(root.dataset.slots);
 
         const SNAP_DISTANCE = Math.max(55, itemSize * 3.15);
 
-        /* ZOOM SETTINGS */
+        /*
+        DYNAMIC MAX ANGLE
 
-        const MIN_ZOOM = 0.5;
-        const MAX_ZOOM = 2.5;
-        const ZOOM_STEP = 0.1;
+        Compact  = 55
+        Balanced = 75
+        Wide     = 95
+      */
 
-        let currentZoom = 1;
+        let maxAngle = 75;
+
+        /* KONVA STAGE */
 
         const stage = new Konva.Stage({
           container: container,
@@ -453,7 +461,13 @@
           container.style.cursor = 'grab';
         });
 
-        /* ZOOM CONTROLS */
+        /* ZOOM SETTINGS */
+
+        const MIN_ZOOM = 0.5;
+        const MAX_ZOOM = 2.5;
+        const ZOOM_STEP = 0.1;
+
+        let currentZoom = 1;
 
         const zoomInButton = root.querySelector('.circular-zoom-in');
         const zoomOutButton = root.querySelector('.circular-zoom-out');
@@ -500,7 +514,7 @@
 
         applyZoom(1);
 
-        /* CREATE LAYERS */
+        /* LAYERS */
 
         const backgroundLayer = new Konva.Layer();
         const productLayer = new Konva.Layer();
@@ -510,7 +524,7 @@
 
         let slotNodes = new Array(slotCount).fill(null);
 
-        /* BASE CHAIN IMAGE */
+        /* BASE BACKGROUND IMAGE */
 
         function addBaseImage(url) {
           if (!url) return;
@@ -543,22 +557,25 @@
 
         addBaseImage(root.dataset.baseImage);
 
-        /* CALCULATE CHARM ANGLES */
+        /* DYNAMIC CIRCULAR SLOT ANGLE */
 
         function getSlotAngle(index) {
           const totalPairs = Math.ceil((slotCount - 1) / 2);
 
-          if (index === 0 || totalPairs === 0) return 0;
+          if (index === 0 || totalPairs === 0) {
+            return 0;
+          }
 
           const angleStep = maxAngle / totalPairs;
 
           const pairNumber = Math.ceil(index / 2);
+
           const direction = index % 2 === 1 ? 1 : -1;
 
           return pairNumber * angleStep * direction;
         }
 
-        /* CALCULATE CIRCULAR SLOT POSITIONS */
+        /* SLOT POSITION */
 
         function getSlotPosition(index) {
           const angle = getSlotAngle(index);
@@ -594,39 +611,73 @@
           };
         }
 
-        /* POSITION AND ROTATE CHARM */
+        /* POSITION AND ROTATE PRODUCT IMAGE */
 
         function positionNode(node, index) {
           const position = getSlotPosition(index);
+
           const angle = getSlotAngle(index);
 
-          /*
-            Set the rotation point to the image center.
-            This prevents the image from moving away
-            from its circular slot when it rotates.
-          */
-
-          node.offset({
-            x: node.width() / 2,
-            y: node.height() / 2,
-          });
-
-          // Keep image center exactly on the circular slot.
           node.position({
-            x: position.x,
-            y: position.y,
+            x: position.x - node.width() / 2,
+            y: position.y - node.height() / 2,
           });
 
-          /*
-            Charm attachment is assumed to be at the top
-            of the original product image.
-
-            Negative angle makes the attachment face
-            toward the center of the chain.
-          */
-
+          // Rotate image according to circular position.
           node.rotation(-angle);
         }
+
+        /* DYNAMIC IMAGE LAYOUT OPTIONS */
+
+        const angleOptions = root.querySelectorAll('.circular-angle-option');
+
+        function updateImageLayout(selectedAngle, selectedButton) {
+          maxAngle = selectedAngle;
+
+          angleOptions.forEach(function (option) {
+            option.classList.remove('is-active');
+
+            option.setAttribute('aria-pressed', 'false');
+          });
+
+          if (selectedButton) {
+            selectedButton.classList.add('is-active');
+
+            selectedButton.setAttribute('aria-pressed', 'true');
+          }
+
+          // Reposition all existing images.
+          slotNodes.forEach(function (node, index) {
+            if (node) {
+              positionNode(node, index);
+            }
+          });
+
+          productLayer.batchDraw();
+        }
+
+        angleOptions.forEach(function (button) {
+          button.addEventListener('click', function () {
+            const selectedAngle = Number(button.dataset.angle);
+
+            if (!Number.isFinite(selectedAngle) || selectedAngle <= 0) {
+              return;
+            }
+
+            updateImageLayout(selectedAngle, button);
+          });
+        });
+
+        // Default layout: Balanced (75 degrees).
+        let defaultAngleButton = null;
+
+        angleOptions.forEach(function (button) {
+          if (Number(button.dataset.angle) === 75) {
+            defaultAngleButton = button;
+          }
+        });
+
+        updateImageLayout(75, defaultAngleButton);
 
         /* ADD PRODUCT IMAGE */
 
@@ -637,6 +688,7 @@
 
           if (freeSlot === -1) {
             alert('All circular positions are occupied. Please remove an image first.');
+
             return;
           }
 
@@ -692,38 +744,32 @@
           node.on('dragend', function () {
             const oldSlot = node.getAttr('previousSlot');
 
-            /*
-              Because the image offset is set to its center,
-              node.x() and node.y() are its actual center.
-            */
-
-            const centerX = node.x();
-            const centerY = node.y();
+            const centerX = node.x() + node.width() / 2;
+            const centerY = node.y() + node.height() / 2;
 
             const nearest = getNearestSlot(centerX, centerY);
 
             const newSlot = nearest.index;
 
-            /* RETURN TO ORIGINAL SLOT IF DROPPED OUTSIDE */
-
+            // Invalid drop: return to original position.
             if (newSlot === -1 || nearest.distance > SNAP_DISTANCE) {
               positionNode(node, oldSlot);
 
               productLayer.draw();
+
               return;
             }
 
-            /* SAME SLOT */
-
+            // Same slot.
             if (newSlot === oldSlot) {
               positionNode(node, oldSlot);
 
               productLayer.draw();
+
               return;
             }
 
-            /* SWAP OR MOVE IMAGES */
-
+            // Swap or move to empty slot.
             const targetNode = slotNodes[newSlot];
 
             slotNodes[oldSlot] = targetNode;
@@ -805,7 +851,9 @@
         if (clearButton) {
           clearButton.addEventListener('click', function () {
             slotNodes.forEach(function (node) {
-              if (node) node.destroy();
+              if (node) {
+                node.destroy();
+              }
             });
 
             slotNodes = new Array(slotCount).fill(null);
@@ -822,13 +870,14 @@
           downloadButton.addEventListener('click', function () {
             if (!slotNodes.some(Boolean)) {
               alert('Please add products to your circular design.');
+
               return;
             }
 
-            try {
-              const savedZoom = currentZoom;
-              const savedPosition = stage.position();
+            const savedZoom = currentZoom;
+            const savedPosition = stage.position();
 
+            try {
               // Export at original 100% zoom.
               stage.scale({
                 x: 1,
@@ -844,10 +893,11 @@
 
               const url = stage.toDataURL({
                 pixelRatio: 2,
+
                 mimeType: 'image/png',
               });
 
-              // Restore preview zoom.
+              // Restore preview zoom and position.
               stage.scale({
                 x: savedZoom,
                 y: savedZoom,
@@ -860,15 +910,18 @@
               const link = document.createElement('a');
 
               link.href = url;
+
               link.download = 'circular-product-design.png';
 
               link.click();
             } catch (error) {
-              console.error('Download error:', error);
+              applyZoom(savedZoom);
 
-              applyZoom(currentZoom);
+              stage.position(savedPosition);
 
               alert('Unable to export image. Please check image permissions.');
+
+              console.error('Export error:', error);
             }
           });
         }
