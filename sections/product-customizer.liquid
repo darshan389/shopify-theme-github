@@ -546,16 +546,13 @@
         /* CALCULATE CHARM ANGLES */
 
         function getSlotAngle(index) {
-          const maxAngle = 55;
-
           const totalPairs = Math.ceil((slotCount - 1) / 2);
+
+          if (index === 0 || totalPairs === 0) return 0;
 
           const angleStep = maxAngle / totalPairs;
 
-          if (index === 0) return 0;
-
           const pairNumber = Math.ceil(index / 2);
-
           const direction = index % 2 === 1 ? 1 : -1;
 
           return pairNumber * angleStep * direction;
