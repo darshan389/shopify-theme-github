@@ -15,7 +15,12 @@
     <!-- PRODUCT LIST -->
     <div class="circular-product-panel">
       <h3>Select Products</h3>
-
+      <div class="circular-product-counter">
+        <span class="circular-product-count">0</span>
+        <span>/</span>
+        <span class="circular-product-max">{{ section.settings.slot_count }}</span>
+        <span>Products Selected</span>
+      </div>
       <div class="circular-product-grid">
         {% assign custom_collection = section.settings.collection %}
 
