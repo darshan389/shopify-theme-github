@@ -891,3 +891,33 @@
   ]
 }
 {% endschema %}
+
+
+<br>
+<br>
+<br>
+<div id="design-canvas"></div>
+
+<script src="https://unpkg.com/konva@10/konva.min.js"></script>
+<script>
+  const stage = new Konva.Stage({
+    container: 'design-canvas',
+    width: 500,
+    height: 350
+  });
+
+  const layer = new Konva.Layer();
+  stage.add(layer);
+
+  const text = new Konva.Text({
+    x: 80,
+    y: 100,
+    text: 'તમારું નામ',
+    fontSize: 28,
+    fill: '#222',
+    draggable: true
+  });
+
+  layer.add(text);
+  layer.draw();
+</script>
