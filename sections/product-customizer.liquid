@@ -1638,8 +1638,23 @@
       });
       container.addEventListener('dragover',function(e){e.preventDefault();});
       container.addEventListener('drop',function(e){e.preventDefault();const raw=e.dataTransfer.getData('application/x-chair-product');if(!raw)return;try{const p=JSON.parse(raw);addProduct(p.url,p.title);}catch(err){console.error(err);}});
-      const clear=root.querySelector('.circular-clear');
+      
+      {% comment %} const clear=root.querySelector('.circular-clear');
       if(clear)clear.addEventListener('click',function(){slots.forEach(function(n){if(n)n.destroy();});slots=new Array(slotCount).fill(null);updateCount();productLayer.draw();});
+       {% endcomment %}
+      const clear = root.querySelector('.ring-clear');
+      if (clear) {
+        clear.addEventListener('click', function() {
+          selected = new Array(MAX).fill(null);
+
+          products.destroyChildren();
+          products.draw();
+
+          redrawBase();
+          updateCount();
+        });
+      }
+
       const zin=root.querySelector('.circular-zoom-in'),zout=root.querySelector('.circular-zoom-out'),zreset=root.querySelector('.circular-zoom-reset');
       if(zin)zin.addEventListener('click',function(){applyZoom(zoom+STEP);});
       if(zout)zout.addEventListener('click',function(){applyZoom(zoom-STEP);});
