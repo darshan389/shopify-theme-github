@@ -555,7 +555,7 @@
             y: CENTER + radius * Math.cos(radians)
           };
         } {% endcomment %}
-        
+
         function getSlotAngle(index) {
           const maxAngle = 55;
           const totalPairs = Math.ceil((slotCount - 1) / 2);
@@ -605,13 +605,26 @@
 
         /* PLACE IMAGE IN SLOT */
 
-        function positionNode(node, index) {
+        {% comment %} function positionNode(node, index) {
           const position = getSlotPosition(index);
 
           node.position({
             x: position.x - node.width() / 2,
             y: position.y - node.height() / 2,
           });
+        } {% endcomment %}
+
+        function positionNode(node, index) {
+          const position = getSlotPosition(index);
+          const angle = getSlotAngle(index);
+
+          node.position({
+            x: position.x - node.width() / 2,
+            y: position.y - node.height() / 2
+          });
+
+          // Rotate product image according to circular chain position
+          node.rotation(angle);
         }
 
         /* ADD IMAGE TO A FREE SLOT */
