@@ -362,6 +362,29 @@
 </style>
 
 <script>
+  /* STORE ACTIVE ANGLE VALUE */
+
+  window.selectedMaxAngle = 75;
+
+  // Get all angle buttons
+  const angleOptions = root.querySelectorAll('.circular-angle-option');
+
+  // Set initially active button value
+  const activeButton = root.querySelector('.circular-angle-option.is-active');
+
+  if (activeButton) {
+    window.selectedMaxAngle = Number(activeButton.dataset.angle);
+  }
+
+  // Update value when option changes
+  angleOptions.forEach(function (button) {
+    button.addEventListener('click', function () {
+      window.selectedMaxAngle = Number(button.dataset.angle);
+
+      console.log('Selected Angle:', window.selectedMaxAngle);
+    });
+  });
+
   (function () {
     const root = document.getElementById('circular-customizer-{{ section.id }}');
 
