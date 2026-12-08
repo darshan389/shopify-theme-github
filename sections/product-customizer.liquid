@@ -57,6 +57,14 @@
         <h3>Your Circular Design</h3>
 
         <div class="circular-editor-controls">
+          <span class="circular-angle-label">Image Layout:</span>
+
+          <button type="button" class="circular-angle-option" data-angle="55">Compact</button>
+
+          <button type="button" class="circular-angle-option is-active" data-angle="75">Balanced</button>
+
+          <button type="button" class="circular-angle-option" data-angle="95">Wide</button>
+
           <div class="circular-zoom-controls" aria-label="Design zoom controls">
             <button type="button" class="circular-zoom-out" aria-label="Zoom out">−</button>
             <span class="circular-zoom-level">100%</span>
@@ -319,7 +327,6 @@
   }
 </style>
 
-
 <script>
   (function () {
     const root = document.getElementById('circular-customizer-{{ section.id }}');
@@ -364,8 +371,7 @@
 
         /* DESIGN SETTINGS */
 
-        const radius =
-          ((SIZE * Number(root.dataset.radius)) / 100) * 0.45;
+        const radius = ((SIZE * Number(root.dataset.radius)) / 100) * 0.45;
 
         const itemSize = Number(root.dataset.itemSize) * 1.25;
         const slotCount = Number(root.dataset.slots);
@@ -384,7 +390,7 @@
           container: container,
           width: SIZE,
           height: SIZE,
-          draggable: true
+          draggable: true,
         });
 
         /* PAN FULL DESIGN */
@@ -393,7 +399,7 @@
           if (currentZoom <= 1) {
             return {
               x: CENTER * (1 - currentZoom),
-              y: CENTER * (1 - currentZoom)
+              y: CENTER * (1 - currentZoom),
             };
           }
 
@@ -401,7 +407,7 @@
 
           return {
             x: Math.max(minPosition, Math.min(0, position.x)),
-            y: Math.max(minPosition, Math.min(0, position.y))
+            y: Math.max(minPosition, Math.min(0, position.y)),
           };
         });
 
@@ -421,24 +427,20 @@
         const zoomLevel = root.querySelector('.circular-zoom-level');
 
         function applyZoom(value) {
-          currentZoom = Math.max(
-            MIN_ZOOM,
-            Math.min(MAX_ZOOM, value)
-          );
+          currentZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, value));
 
           stage.scale({
             x: currentZoom,
-            y: currentZoom
+            y: currentZoom,
           });
 
           stage.position({
             x: CENTER * (1 - currentZoom),
-            y: CENTER * (1 - currentZoom)
+            y: CENTER * (1 - currentZoom),
           });
 
           if (zoomLevel) {
-            zoomLevel.textContent =
-              Math.round(currentZoom * 100) + '%';
+            zoomLevel.textContent = Math.round(currentZoom * 100) + '%';
           }
 
           stage.batchDraw();
@@ -484,10 +486,7 @@
           image.crossOrigin = 'anonymous';
 
           image.onload = function () {
-            const scale = Math.min(
-              SIZE / image.width,
-              SIZE / image.height
-            );
+            const scale = Math.min(SIZE / image.width, SIZE / image.height);
 
             const baseNode = new Konva.Image({
               image: image,
@@ -498,7 +497,7 @@
               width: image.width * scale,
               height: image.height * scale,
 
-              listening: false
+              listening: false,
             });
 
             backgroundLayer.add(baseNode);
@@ -537,7 +536,7 @@
 
           return {
             x: CENTER + radius * Math.sin(radians),
-            y: CENTER + radius * Math.cos(radians)
+            y: CENTER + radius * Math.cos(radians),
           };
         }
 
@@ -550,10 +549,7 @@
           for (let i = 0; i < slotCount; i++) {
             const position = getSlotPosition(i);
 
-            const distance = Math.hypot(
-              x - position.x,
-              y - position.y
-            );
+            const distance = Math.hypot(x - position.x, y - position.y);
 
             if (distance < nearestDistance) {
               nearestDistance = distance;
@@ -563,7 +559,7 @@
 
           return {
             index: nearestIndex,
-            distance: nearestDistance
+            distance: nearestDistance,
           };
         }
 
@@ -581,13 +577,13 @@
 
           node.offset({
             x: node.width() / 2,
-            y: node.height() / 2
+            y: node.height() / 2,
           });
 
           // Keep image center exactly on the circular slot.
           node.position({
             x: position.x,
-            y: position.y
+            y: position.y,
           });
 
           /*
@@ -609,9 +605,7 @@
           });
 
           if (freeSlot === -1) {
-            alert(
-              'All circular positions are occupied. Please remove an image first.'
-            );
+            alert('All circular positions are occupied. Please remove an image first.');
             return;
           }
 
@@ -630,7 +624,7 @@
 
               title: title,
 
-              name: 'circular-product'
+              name: 'circular-product',
             });
 
             imageNode.setAttr('slotIndex', freeSlot);
@@ -657,10 +651,7 @@
 
         function enableCircularDrag(node) {
           node.on('dragstart', function () {
-            node.setAttr(
-              'previousSlot',
-              node.getAttr('slotIndex')
-            );
+            node.setAttr('previousSlot', node.getAttr('slotIndex'));
 
             node.moveToTop();
 
@@ -684,10 +675,7 @@
 
             /* RETURN TO ORIGINAL SLOT IF DROPPED OUTSIDE */
 
-            if (
-              newSlot === -1 ||
-              nearest.distance > SNAP_DISTANCE
-            ) {
+            if (newSlot === -1 || nearest.distance > SNAP_DISTANCE) {
               positionNode(node, oldSlot);
 
               productLayer.draw();
@@ -726,17 +714,13 @@
 
         /* PRODUCT LIST EVENTS */
 
-        const cards = root.querySelectorAll(
-          '.circular-product-card'
-        );
+        const cards = root.querySelectorAll('.circular-product-card');
 
         cards.forEach(function (card) {
           const url = card.dataset.productImage;
           const title = card.dataset.productTitle;
 
-          const addButton = card.querySelector(
-            '.circular-add-product'
-          );
+          const addButton = card.querySelector('.circular-add-product');
 
           if (addButton) {
             addButton.addEventListener('click', function () {
@@ -751,7 +735,7 @@
               'application/x-circular-product',
               JSON.stringify({
                 url: url,
-                title: title
+                title: title,
               })
             );
 
@@ -770,9 +754,7 @@
         container.addEventListener('drop', function (event) {
           event.preventDefault();
 
-          const data = event.dataTransfer.getData(
-            'application/x-circular-product'
-          );
+          const data = event.dataTransfer.getData('application/x-circular-product');
 
           if (!data) return;
 
@@ -803,9 +785,7 @@
 
         /* DOWNLOAD FINAL DESIGN */
 
-        const downloadButton = root.querySelector(
-          '.circular-download'
-        );
+        const downloadButton = root.querySelector('.circular-download');
 
         if (downloadButton) {
           downloadButton.addEventListener('click', function () {
@@ -821,25 +801,25 @@
               // Export at original 100% zoom.
               stage.scale({
                 x: 1,
-                y: 1
+                y: 1,
               });
 
               stage.position({
                 x: 0,
-                y: 0
+                y: 0,
               });
 
               stage.draw();
 
               const url = stage.toDataURL({
                 pixelRatio: 2,
-                mimeType: 'image/png'
+                mimeType: 'image/png',
               });
 
               // Restore preview zoom.
               stage.scale({
                 x: savedZoom,
-                y: savedZoom
+                y: savedZoom,
               });
 
               stage.position(savedPosition);
@@ -852,15 +832,12 @@
               link.download = 'circular-product-design.png';
 
               link.click();
-
             } catch (error) {
               console.error('Download error:', error);
 
               applyZoom(currentZoom);
 
-              alert(
-                'Unable to export image. Please check image permissions.'
-              );
+              alert('Unable to export image. Please check image permissions.');
             }
           });
         }
@@ -870,9 +847,7 @@
       .catch(function (error) {
         console.error('Konva loading error:', error);
 
-        alert(
-          'Customizer could not be loaded. Please refresh the page.'
-        );
+        alert('Customizer could not be loaded. Please refresh the page.');
       });
   })();
 </script>
@@ -944,5 +919,3 @@
   ]
 }
 {% endschema %}
-
-
