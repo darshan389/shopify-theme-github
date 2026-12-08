@@ -1588,8 +1588,6 @@
      {% comment %} const mainBox={x:202,y:45,scale:1.9},sideBox={x:78,y:475,scale:1}; {% endcomment %}
     const mainBox={x:265,y:75,scale:1.5},sideBox={x:78,y:475,scale:1};
 
-
--  
      const MIN=.5,MAX_Z=2.5,STEP=.1;
     function updateCount(){const n=selected.filter(Boolean).length;if(countEl)countEl.textContent=n;}
     function applyZoom(v){zoom=Math.max(MIN,Math.min(MAX_Z,v));stage.scale({x:zoom,y:zoom});stage.position({x:WIDTH*(1-zoom)/2,y:HEIGHT*(1-zoom)/2});const label=root.querySelector('.ring-zoom-level');if(label)label.textContent=Math.round(zoom*100)+'%';stage.batchDraw();}
