@@ -1601,7 +1601,8 @@
       const p=sideSlots[slotIndex];return{x:sideBox.x+p.x*sideBox.scale,y:sideBox.y+p.y*sideBox.scale};
     }
     function addVisual(img,index,view,group){
-      const p=imageCenter(index,view),size=view==='main'?43:32;
+      {% comment %} const p=imageCenter(index,view),size=view==='main'?43:32; {% endcomment %}
+       const p=imageCenter(index,view),size=view==='main'?54:42;
       const node=new Konva.Image({image:img,width:size,height:size,draggable:true,name:'ring-product-image'});
       node.offset({x:size/2,y:size/2});node.position(p);node.setAttr('slotIndex',index);node.setAttr('view',view);node.setAttr('groupKey',group);
       products.add(node);
