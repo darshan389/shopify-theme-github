@@ -362,7 +362,7 @@
 </style>
 
 <script>
-  /* STORE ACTIVE ANGLE VALUE */
+  {% comment %} /* STORE ACTIVE ANGLE VALUE */
 
   window.selectedMaxAngle = 75;
 
@@ -383,7 +383,7 @@
 
       console.log('Selected Angle:', window.selectedMaxAngle);
     });
-  });
+  }); {% endcomment %}
 
   (function () {
     const root = document.getElementById('circular-customizer-{{ section.id }}');
