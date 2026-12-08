@@ -1395,25 +1395,6 @@
       });
     }
 
-    {% comment %} function svgToImage(svgElement, metal) {
-      return new Promise(function(resolve, reject) {
-        if (!svgElement) return reject(new Error('Ring SVG snippet is missing.'));
-        const clone = svgElement.cloneNode(true);
-        clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-        const style = document.createElementNS('http://www.w3.org/2000/svg', 'style');
-        style.textContent = metal === 'silver'
-          ? '.gold_path,.gold_defs{display:none!important}.silver_path,.silver_defs{display:initial!important}'
-          : '.silver_path,.silver_defs{display:none!important}.gold_path,.gold_defs{display:initial!important}';
-        clone.insertBefore(style, clone.firstChild);
-        const markup = new XMLSerializer().serializeToString(clone);
-        const blob = new Blob([markup], { type:'image/svg+xml;charset=utf-8' });
-        const objectUrl = URL.createObjectURL(blob);
-        const image = new Image();
-        image.onload = function() { URL.revokeObjectURL(objectUrl); resolve(image); };
-        image.onerror = function() { URL.revokeObjectURL(objectUrl); reject(new Error('Unable to render ring SVG.')); };
-        image.src = objectUrl;
-      });
-    } {% endcomment %}
     function svgToImage(svgElement, metal, occupiedSlots, view) {
         return new Promise(function(resolve, reject) {
           if (!svgElement) {
@@ -1638,11 +1619,11 @@
       });
       container.addEventListener('dragover',function(e){e.preventDefault();});
       container.addEventListener('drop',function(e){e.preventDefault();const raw=e.dataTransfer.getData('application/x-chair-product');if(!raw)return;try{const p=JSON.parse(raw);addProduct(p.url,p.title);}catch(err){console.error(err);}});
-      
+
       const clear=root.querySelector('.circular-clear');
       if(clear)clear.addEventListener('click',function(){slots.forEach(function(n){if(n)n.destroy();});slots=new Array(slotCount).fill(null);updateCount();productLayer.draw();});
-      
-     
+
+
 
       const zin=root.querySelector('.circular-zoom-in'),zout=root.querySelector('.circular-zoom-out'),zreset=root.querySelector('.circular-zoom-reset');
       if(zin)zin.addEventListener('click',function(){applyZoom(zoom+STEP);});
@@ -1676,21 +1657,13 @@
       const mainSlots=[{x:37.2,y:115.9},{x:279.1,y:115.9},{x:119.9,y:136.2},{x:207.8,y:136.2}];
       const sideSlots=[50.1,118.3,186.5,254.7,322,391.4,458.7,527.1,595.6,663.8,731.9,800.2].map(function(x){return{x:x,y:107.4};});
 
-      {% comment %} const mainBox={x:155,y:25,scale:2.2},sideBox={x:78,y:475,scale:1}; {% endcomment %}
-       {% comment %} const mainBox={x:202,y:45,scale:1.9},sideBox={x:78,y:475,scale:1}; {% endcomment %}
-      {% comment %} const mainBox={x:265,y:75,scale:1.5},sideBox={x:78,y:475,scale:1}; {% endcomment %}
       const mainBox={x:295,y:95,scale:1.2},sideBox={x:78,y:475,scale:1};
 
       const MIN=.5,MAX_Z=2.5,STEP=.1;
       function updateCount(){const n=selected.filter(Boolean).length;if(countEl)countEl.textContent=n;}
       function applyZoom(v){zoom=Math.max(MIN,Math.min(MAX_Z,v));stage.scale({x:zoom,y:zoom});stage.position({x:WIDTH*(1-zoom)/2,y:HEIGHT*(1-zoom)/2});const label=root.querySelector('.ring-zoom-level');if(label)label.textContent=Math.round(zoom*100)+'%';stage.batchDraw();}
       stage.dragBoundFunc(function(p){if(zoom<=1)return{x:WIDTH*(1-zoom)/2,y:HEIGHT*(1-zoom)/2};const minX=WIDTH*(1-zoom),minY=HEIGHT*(1-zoom);return{x:Math.max(minX,Math.min(0,p.x)),y:Math.max(minY,Math.min(0,p.y))};});
-      
-        {% comment %} function svgDataImage(svg,which){return svgToImage(svg,metal).then(function(image){const cfg=which==='main'?mainBox:sideBox;const w=which==='main'?314:843,h=which==='main'?169:218;bg.add(new Konva.Image({image:image,x:cfg.x,y:cfg.y,width:w*cfg.scale,height:h*cfg.scale,listening:false}));});}
-      function redrawBase(){
-        bg.destroyChildren();
-        Promise.all([svgDataImage(mainSvg,'main'),svgDataImage(sideSvg,'side')]).then(function(){bg.draw();}).catch(function(err){console.error(err);alert('Ring SVG could not be rendered. Please check the ring SVG snippets.');});
-      } {% endcomment %}
+
 
       function svgDataImage(svg, which) {
         const occupiedSlots = [];
@@ -1744,7 +1717,6 @@
         const p=sideSlots[slotIndex];return{x:sideBox.x+p.x*sideBox.scale,y:sideBox.y+p.y*sideBox.scale};
       }
       function addVisual(img,index,view,group){
-        {% comment %} const p=imageCenter(index,view),size=view==='main'?43:32; {% endcomment %}
          const p=imageCenter(index,view),size=view==='main'?54:42;
         const node=new Konva.Image({image:img,width:size,height:size,draggable:true,name:'ring-product-image'});
         node.offset({x:size/2,y:size/2});node.position(p);node.setAttr('slotIndex',index);node.setAttr('view',view);node.setAttr('groupKey',group);
@@ -1767,11 +1739,6 @@
         return{index:best,distance:distance};
       }
 
-      {% comment %} function repositionAll(){
-        products.destroyChildren();
-        selected.forEach(function(item,index){if(!item)return;addVisual(item.image,index,'side',item.key);if(index<4)addVisual(item.image,index,'main',item.key);});
-        products.draw();updateCount();
-      } {% endcomment %}
       function repositionAll() {
         products.destroyChildren();
 
@@ -1808,8 +1775,7 @@
       container.addEventListener('dragover',function(e){e.preventDefault();});
       container.addEventListener('drop',function(e){e.preventDefault();const raw=e.dataTransfer.getData('application/x-ring-product');if(!raw)return;try{const p=JSON.parse(raw);addProduct(p.url,p.title);}catch(err){console.error(err);}});
       root.querySelectorAll('.ring-metal-option').forEach(function(button){button.addEventListener('click',function(){metal=button.dataset.metal;root.querySelectorAll('.ring-metal-option').forEach(function(b){b.classList.toggle('is-active',b===button);});redrawBase();});});
-      
-      {% comment %} const clear=root.querySelector('.ring-clear');if(clear)clear.addEventListener('click',function(){selected=new Array(MAX).fill(null);products.destroyChildren();products.draw();updateCount();}); {% endcomment %}
+
        const clear = root.querySelector('.ring-clear');
       if (clear) {
         clear.addEventListener('click', function() {
@@ -1823,7 +1789,7 @@
         });
       }
 
-      
+
       const zin=root.querySelector('.ring-zoom-in'),zout=root.querySelector('.ring-zoom-out'),zr=root.querySelector('.ring-zoom-reset');
       if(zin)zin.addEventListener('click',function(){applyZoom(zoom+STEP);});if(zout)zout.addEventListener('click',function(){applyZoom(zoom-STEP);});if(zr)zr.addEventListener('click',function(){applyZoom(1);});
       const download=root.querySelector('.ring-download');if(download)download.addEventListener('click',function(){
