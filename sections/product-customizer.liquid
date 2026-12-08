@@ -1808,7 +1808,22 @@
       container.addEventListener('dragover',function(e){e.preventDefault();});
       container.addEventListener('drop',function(e){e.preventDefault();const raw=e.dataTransfer.getData('application/x-ring-product');if(!raw)return;try{const p=JSON.parse(raw);addProduct(p.url,p.title);}catch(err){console.error(err);}});
       root.querySelectorAll('.ring-metal-option').forEach(function(button){button.addEventListener('click',function(){metal=button.dataset.metal;root.querySelectorAll('.ring-metal-option').forEach(function(b){b.classList.toggle('is-active',b===button);});redrawBase();});});
-      const clear=root.querySelector('.ring-clear');if(clear)clear.addEventListener('click',function(){selected=new Array(MAX).fill(null);products.destroyChildren();products.draw();updateCount();});
+      
+      {% comment %} const clear=root.querySelector('.ring-clear');if(clear)clear.addEventListener('click',function(){selected=new Array(MAX).fill(null);products.destroyChildren();products.draw();updateCount();}); {% endcomment %}
+       const clear = root.querySelector('.ring-clear');
+      if (clear) {
+        clear.addEventListener('click', function() {
+          selected = new Array(MAX).fill(null);
+
+          products.destroyChildren();
+          products.draw();
+
+          redrawBase();
+          updateCount();
+        });
+      }
+
+      
       const zin=root.querySelector('.ring-zoom-in'),zout=root.querySelector('.ring-zoom-out'),zr=root.querySelector('.ring-zoom-reset');
       if(zin)zin.addEventListener('click',function(){applyZoom(zoom+STEP);});if(zout)zout.addEventListener('click',function(){applyZoom(zoom-STEP);});if(zr)zr.addEventListener('click',function(){applyZoom(1);});
       const download=root.querySelector('.ring-download');if(download)download.addEventListener('click',function(){
