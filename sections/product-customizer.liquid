@@ -92,274 +92,273 @@
 </div>
 
 <style>
-  #circular-customizer-{{ section.id }} {
-    padding: 50px 20px;
-    background: {{ section.settings.background_color }};
-  }
+    #circular-customizer-{{ section.id }} {
+      padding: 50px 20px;
+      background: {{ section.settings.background_color }};
+    }
 
-  #circular-customizer-{{ section.id }} * {
-    box-sizing: border-box;
-  }
+    #circular-customizer-{{ section.id }} * {
+      box-sizing: border-box;
+    }
 
-  #circular-customizer-{{ section.id }} .circular-customizer-heading {
-    text-align: center;
-    margin-bottom: 35px;
-  }
+    #circular-customizer-{{ section.id }} .circular-customizer-heading {
+      text-align: center;
+      margin-bottom: 35px;
+    }
 
-  #circular-customizer-{{ section.id }} .circular-customizer-heading h2 {
-    font-size: 30px;
-    margin: 0 0 10px;
-  }
+    #circular-customizer-{{ section.id }} .circular-customizer-heading h2 {
+      font-size: 30px;
+      margin: 0 0 10px;
+    }
 
-  #circular-customizer-{{ section.id }} .circular-customizer-heading p {
-    margin: 0;
-    color: #777;
-  }
+    #circular-customizer-{{ section.id }} .circular-customizer-heading p {
+      margin: 0;
+      color: #777;
+    }
 
-  #circular-customizer-{{ section.id }} .circular-customizer-layout {
-    display: grid;
-    grid-template-columns: 300px minmax(0, 1fr);
-    gap: 25px;
-    max-width: 1400px;
-    margin: auto;
-    align-items: start;
-  }
+    #circular-customizer-{{ section.id }} .circular-customizer-layout {
+      display: grid;
+      grid-template-columns: 300px minmax(0, 1fr);
+      gap: 25px;
+      max-width: 1400px;
+      margin: auto;
+      align-items: start;
+    }
 
-  /* PRODUCT PANEL */
+    /* PRODUCT PANEL */
 
-  #circular-customizer-{{ section.id }} .circular-product-panel,
-  #circular-customizer-{{ section.id }} .circular-editor-panel {
-    background: #fff;
-    padding: 20px;
-    border: 1px solid #e5e5e5;
-    border-radius: 8px;
-  }
+    #circular-customizer-{{ section.id }} .circular-product-panel,
+    #circular-customizer-{{ section.id }} .circular-editor-panel {
+      background: #fff;
+      padding: 20px;
+      border: 1px solid #e5e5e5;
+      border-radius: 8px;
+    }
 
-  #circular-customizer-{{ section.id }} .circular-product-panel h3,
-  #circular-customizer-{{ section.id }} .circular-editor-header h3 {
-    margin: 0 0 18px;
-    font-size: 19px;
-  }
+    #circular-customizer-{{ section.id }} .circular-product-panel h3,
+    #circular-customizer-{{ section.id }} .circular-editor-header h3 {
+      margin: 0 0 18px;
+      font-size: 19px;
+    }
 
-  #circular-customizer-{{ section.id }} .circular-product-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
-  }
+    #circular-customizer-{{ section.id }} .circular-product-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
 
-  #circular-customizer-{{ section.id }} .circular-product-card {
-    min-width: 0;
-    padding: 8px;
-    border: 1px solid #e5e5e5;
-    cursor: grab;
-    border-radius: 5px;
-    text-align: center;
-  }
+    #circular-customizer-{{ section.id }} .circular-product-card {
+      min-width: 0;
+      padding: 8px;
+      border: 1px solid #e5e5e5;
+      cursor: grab;
+      border-radius: 5px;
+      text-align: center;
+    }
 
-  #circular-customizer-{{ section.id }} .circular-product-card:hover {
-    border-color: #555;
-  }
+    #circular-customizer-{{ section.id }} .circular-product-card:hover {
+      border-color: #555;
+    }
 
-  #circular-customizer-{{ section.id }} .circular-product-image {
-    aspect-ratio: 1;
-    background: #f7f7f7;
-    overflow: hidden;
-  }
+    #circular-customizer-{{ section.id }} .circular-product-image {
+      aspect-ratio: 1;
+      background: #f7f7f7;
+      overflow: hidden;
+    }
 
-  #circular-customizer-{{ section.id }} .circular-product-image img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    display: block;
-  }
+    #circular-customizer-{{ section.id }} .circular-product-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
 
-  #circular-customizer-{{ section.id }} .circular-product-card p {
-    font-size: 12px;
-    margin: 9px 0;
-  }
+    #circular-customizer-{{ section.id }} .circular-product-card p {
+      font-size: 12px;
+      margin: 9px 0;
+    }
 
-  #circular-customizer-{{ section.id }} .circular-add-product {
-    width: 100%;
-    padding: 9px 5px;
-    background: #333;
-    color: #fff;
-    border: none;
-    font-size: 11px;
-    cursor: pointer;
-  }
+    #circular-customizer-{{ section.id }} .circular-add-product {
+      width: 100%;
+      padding: 9px 5px;
+      background: #333;
+      color: #fff;
+      border: none;
+      font-size: 11px;
+      cursor: pointer;
+    }
 
-  /* EDITOR */
+    /* EDITOR */
 
-  #circular-customizer-{{ section.id }} .circular-editor-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin-bottom: 15px;
-  }
+    #circular-customizer-{{ section.id }} .circular-editor-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 15px;
+    }
 
-  #circular-customizer-{{ section.id }} .circular-editor-header h3 {
-    margin: 0;
-  }
+    #circular-customizer-{{ section.id }} .circular-editor-header h3 {
+      margin: 0;
+    }
 
-  #circular-customizer-{{ section.id }} .circular-editor-controls {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
+    #circular-customizer-{{ section.id }} .circular-editor-controls {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
 
-  #circular-customizer-{{ section.id }} .circular-zoom-controls {
+    #circular-customizer-{{ section.id }} .circular-zoom-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    #circular-customizer-{{ section.id }} .circular-zoom-controls button {
+      min-width: 34px;
+      min-height: 34px;
+      padding: 6px 10px;
+      border: 1px solid #ddd;
+      background: #fff;
+      color: #333;
+      cursor: pointer;
+      border-radius: 4px;
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    #circular-customizer-{{ section.id }} .circular-zoom-controls .circular-zoom-reset {
+      font-size: 12px;
+      min-width: auto;
+    }
+
+    #circular-customizer-{{ section.id }} .circular-zoom-level {
+      min-width: 44px;
+      text-align: center;
+      font-size: 12px;
+      color: #555;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #circular-customizer-{{ section.id }} .circular-clear {
+      padding: 9px 15px;
+      background: #777;
+      color: #fff;
+      border: 0;
+      cursor: pointer;
+    }
+
+    #circular-customizer-{{ section.id }} .circular-canvas-wrapper {
+      cursor: grab;
+      touch-action: none;
+      width: 100%;
+      max-width: 760px;
+      aspect-ratio: 1;
+      margin: auto;
+      overflow: hidden;
+      background: #f5f2ed;
+      border: 1px dashed #ccc;
+    }
+
+    #circular-customizer-{{ section.id }} .circular-canvas {
+      width: 100%;
+      height: 100%;
+    }
+
+    #circular-customizer-{{ section.id }} .circular-canvas canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    #circular-customizer-{{ section.id }} .circular-editor-info {
+      text-align: center;
+      padding-top: 18px;
+    }
+
+    #circular-customizer-{{ section.id }} .circular-editor-info p {
+      color: #777;
+      font-size: 13px;
+      margin-bottom:10px;
+    }
+
+    #circular-customizer-{{ section.id }} .circular-download {
+      padding: 13px 25px;
+      background: #333;
+      color: #fff;
+      border: 0;
+      cursor: pointer;
+    }
+
+    @media(max-width: 850px) {
+
+      #circular-customizer-{{ section.id }} .circular-customizer-layout {
+        grid-template-columns: 1fr;
+      }
+
+      #circular-customizer-{{ section.id }} .circular-product-panel {
+        order: 1;
+      }
+
+      #circular-customizer-{{ section.id }} .circular-editor-panel {
+        order: 2;
+      }
+
+    }
+
+    @media(max-width: 550px) {
+
+      #circular-customizer-{{ section.id }} {
+        padding: 30px 12px;
+      }
+
+      #circular-customizer-{{ section.id }} .circular-customizer-heading h2 {
+        font-size: 23px;
+      }
+
+      #circular-customizer-{{ section.id }} .circular-editor-panel,
+      #circular-customizer-{{ section.id }} .circular-product-panel {
+        padding: 12px;
+      }
+    }
+
+
+  #circular-customizer-{{ section.id }} .circular-angle-controls {
     display: flex;
     align-items: center;
     gap: 6px;
+    flex-wrap: wrap;
   }
 
-  #circular-customizer-{{ section.id }} .circular-zoom-controls button {
-    min-width: 34px;
-    min-height: 34px;
-    padding: 6px 10px;
+  #circular-customizer-{{ section.id }} .circular-angle-label {
+    font-size: 12px;
+    color: #555;
+    margin-right: 4px;
+  }
+
+  #circular-customizer-{{ section.id }} .circular-angle-option {
+    padding: 8px 12px;
     border: 1px solid #ddd;
     background: #fff;
     color: #333;
     cursor: pointer;
     border-radius: 4px;
-    font-size: 16px;
-    line-height: 1;
-  }
-
-  #circular-customizer-{{ section.id }} .circular-zoom-controls .circular-zoom-reset {
     font-size: 12px;
-    min-width: auto;
+    transition: all 0.2s ease;
   }
 
-  #circular-customizer-{{ section.id }} .circular-zoom-level {
-    min-width: 44px;
-    text-align: center;
-    font-size: 12px;
-    color: #555;
-    font-variant-numeric: tabular-nums;
-  }
-
-  #circular-customizer-{{ section.id }} .circular-clear {
-    padding: 9px 15px;
-    background: #777;
-    color: #fff;
-    border: 0;
-    cursor: pointer;
-  }
-
-  #circular-customizer-{{ section.id }} .circular-canvas-wrapper {
-    cursor: grab;
-    touch-action: none;
-    width: 100%;
-    max-width: 760px;
-    aspect-ratio: 1;
-    margin: auto;
-    overflow: hidden;
-    background: #f5f2ed;
-    border: 1px dashed #ccc;
-  }
-
-  #circular-customizer-{{ section.id }} .circular-canvas {
-    width: 100%;
-    height: 100%;
-  }
-
-  #circular-customizer-{{ section.id }} .circular-canvas canvas {
-    display: block;
-    width: 100% !important;
-    height: 100% !important;
-  }
-
-  #circular-customizer-{{ section.id }} .circular-editor-info {
-    text-align: center;
-    padding-top: 18px;
-  }
-
-  #circular-customizer-{{ section.id }} .circular-editor-info p {
-    color: #777;
-    font-size: 13px;
-    margin-bottom:10px;
-  }
-
-  #circular-customizer-{{ section.id }} .circular-download {
-    padding: 13px 25px;
+  #circular-customizer-{{ section.id }} .circular-angle-option.is-active {
     background: #333;
     color: #fff;
-    border: 0;
-    cursor: pointer;
+    border-color: #333;
   }
 
-  @media(max-width: 850px) {
-
-    #circular-customizer-{{ section.id }} .circular-customizer-layout {
-      grid-template-columns: 1fr;
-    }
-
-    #circular-customizer-{{ section.id }} .circular-product-panel {
-      order: 1;
-    }
-
-    #circular-customizer-{{ section.id }} .circular-editor-panel {
-      order: 2;
-    }
-
+  #circular-customizer-{{ section.id }} .circular-angle-option:hover {
+    border-color: #333;
   }
-
-  @media(max-width: 550px) {
-
-    #circular-customizer-{{ section.id }} {
-      padding: 30px 12px;
-    }
-
-    #circular-customizer-{{ section.id }} .circular-customizer-heading h2 {
-      font-size: 23px;
-    }
-
-    #circular-customizer-{{ section.id }} .circular-editor-panel,
-    #circular-customizer-{{ section.id }} .circular-product-panel {
-      padding: 12px;
-    }
-  }
-
-
-#circular-customizer-{{ section.id }} .circular-angle-controls {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-#circular-customizer-{{ section.id }} .circular-angle-label {
-  font-size: 12px;
-  color: #555;
-  margin-right: 4px;
-}
-
-#circular-customizer-{{ section.id }} .circular-angle-option {
-  padding: 8px 12px;
-  border: 1px solid #ddd;
-  background: #fff;
-  color: #333;
-  cursor: pointer;
-  border-radius: 4px;
-  font-size: 12px;
-  transition: all 0.2s ease;
-}
-
-#circular-customizer-{{ section.id }} .circular-angle-option.is-active {
-  background: #333;
-  color: #fff;
-  border-color: #333;
-}
-
-#circular-customizer-{{ section.id }} .circular-angle-option:hover {
-  border-color: #333;
-}
-
 </style>
 
 <script>
