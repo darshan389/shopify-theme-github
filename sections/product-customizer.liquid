@@ -569,8 +569,9 @@
         /* CALCULATE CHARM ANGLES */
 
         function getSlotAngle(index) {
-          const maxAngle = window.selectedMaxAngle;
-          console.log("This is demo :: ",maxAngle);
+          const maxAngle = 55;
+          {% comment %} const maxAngle = window.selectedMaxAngle; {% endcomment %}
+          {% comment %} console.log("Thisi s",maxAngle); {% endcomment %}
 
           const totalPairs = Math.ceil((slotCount - 1) / 2);
 
