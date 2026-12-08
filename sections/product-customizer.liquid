@@ -393,7 +393,6 @@
 
         script.src = 'https://unpkg.com/konva@10/konva.min.js';
         script.dataset.konvaLibrary = 'true';
-
         script.onload = resolve;
         script.onerror = reject;
 
@@ -416,13 +415,7 @@
 
         const SNAP_DISTANCE = Math.max(55, itemSize * 3.15);
 
-        /*
-        DYNAMIC MAX ANGLE
-
-        Compact  = 55
-        Balanced = 75
-        Wide     = 95
-      */
+        /* DYNAMIC MAX ANGLE */
 
         let maxAngle = 75;
 
@@ -434,6 +427,14 @@
           height: SIZE,
           draggable: true,
         });
+
+        /* ZOOM SETTINGS */
+
+        const MIN_ZOOM = 0.5;
+        const MAX_ZOOM = 2.5;
+        const ZOOM_STEP = 0.1;
+
+        let currentZoom = 1;
 
         /* PAN FULL DESIGN */
 
@@ -461,13 +462,7 @@
           container.style.cursor = 'grab';
         });
 
-        /* ZOOM SETTINGS */
-
-        const MIN_ZOOM = 0.5;
-        const MAX_ZOOM = 2.5;
-        const ZOOM_STEP = 0.1;
-
-        let currentZoom = 1;
+        /* ZOOM CONTROLS */
 
         const zoomInButton = root.querySelector('.circular-zoom-in');
         const zoomOutButton = root.querySelector('.circular-zoom-out');
@@ -557,7 +552,7 @@
 
         addBaseImage(root.dataset.baseImage);
 
-        /* DYNAMIC CIRCULAR SLOT ANGLE */
+        /* CIRCULAR SLOT ANGLE */
 
         function getSlotAngle(index) {
           const totalPairs = Math.ceil((slotCount - 1) / 2);
@@ -575,7 +570,7 @@
           return pairNumber * angleStep * direction;
         }
 
-        /* SLOT POSITION */
+        /* CIRCULAR SLOT POSITION */
 
         function getSlotPosition(index) {
           const angle = getSlotAngle(index);
@@ -611,20 +606,33 @@
           };
         }
 
-        /* POSITION AND ROTATE PRODUCT IMAGE */
+        /* POSITION IMAGE AT ITS CENTER AND ROTATE */
 
         function positionNode(node, index) {
           const position = getSlotPosition(index);
 
           const angle = getSlotAngle(index);
 
-          node.position({
-            x: position.x - node.width() / 2,
-            y: position.y - node.height() / 2,
+          /*
+          IMPORTANT:
+          Set offset to image center.
+          This prevents the image from moving away
+          from its circular slot during rotation.
+        */
+
+          node.offset({
+            x: node.width() / 2,
+            y: node.height() / 2,
           });
 
-          // Rotate image according to circular position.
-          node.rotation(-angle);
+          // Keep image center exactly on the slot center.
+          node.position({
+            x: position.x,
+            y: position.y,
+          });
+
+          // Rotate according to the circular chain direction.
+          node.rotation(angle);
         }
 
         /* DYNAMIC IMAGE LAYOUT OPTIONS */
@@ -646,7 +654,7 @@
             selectedButton.setAttribute('aria-pressed', 'true');
           }
 
-          // Reposition all existing images.
+          // Update all existing product images.
           slotNodes.forEach(function (node, index) {
             if (node) {
               positionNode(node, index);
@@ -660,7 +668,7 @@
           button.addEventListener('click', function () {
             const selectedAngle = Number(button.dataset.angle);
 
-            if (!Number.isFinite(selectedAngle) || selectedAngle <= 0) {
+            if (!Number.isFinite(selectedAngle) || selectedAngle <= 0 || selectedAngle >= 180) {
               return;
             }
 
@@ -668,7 +676,8 @@
           });
         });
 
-        // Default layout: Balanced (75 degrees).
+        /* DEFAULT OPTION: BALANCED */
+
         let defaultAngleButton = null;
 
         angleOptions.forEach(function (button) {
@@ -712,6 +721,7 @@
 
             imageNode.setAttr('slotIndex', freeSlot);
 
+            // Position and rotate around image center.
             positionNode(imageNode, freeSlot);
 
             slotNodes[freeSlot] = imageNode;
@@ -744,8 +754,8 @@
           node.on('dragend', function () {
             const oldSlot = node.getAttr('previousSlot');
 
-            const centerX = node.x() + node.width() / 2;
-            const centerY = node.y() + node.height() / 2;
+            const centerX = node.x();
+            const centerY = node.y();
 
             const nearest = getNearestSlot(centerX, centerY);
 
@@ -760,7 +770,7 @@
               return;
             }
 
-            // Same slot.
+            // Dropped on same slot.
             if (newSlot === oldSlot) {
               positionNode(node, oldSlot);
 
@@ -915,9 +925,14 @@
 
               link.click();
             } catch (error) {
-              applyZoom(savedZoom);
+              stage.scale({
+                x: savedZoom,
+                y: savedZoom,
+              });
 
               stage.position(savedPosition);
+
+              stage.draw();
 
               alert('Unable to export image. Please check image permissions.');
 
