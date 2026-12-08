@@ -1681,11 +1681,58 @@
       function updateCount(){const n=selected.filter(Boolean).length;if(countEl)countEl.textContent=n;}
       function applyZoom(v){zoom=Math.max(MIN,Math.min(MAX_Z,v));stage.scale({x:zoom,y:zoom});stage.position({x:WIDTH*(1-zoom)/2,y:HEIGHT*(1-zoom)/2});const label=root.querySelector('.ring-zoom-level');if(label)label.textContent=Math.round(zoom*100)+'%';stage.batchDraw();}
       stage.dragBoundFunc(function(p){if(zoom<=1)return{x:WIDTH*(1-zoom)/2,y:HEIGHT*(1-zoom)/2};const minX=WIDTH*(1-zoom),minY=HEIGHT*(1-zoom);return{x:Math.max(minX,Math.min(0,p.x)),y:Math.max(minY,Math.min(0,p.y))};});
-      function svgDataImage(svg,which){return svgToImage(svg,metal).then(function(image){const cfg=which==='main'?mainBox:sideBox;const w=which==='main'?314:843,h=which==='main'?169:218;bg.add(new Konva.Image({image:image,x:cfg.x,y:cfg.y,width:w*cfg.scale,height:h*cfg.scale,listening:false}));});}
+      
+        {% comment %} function svgDataImage(svg,which){return svgToImage(svg,metal).then(function(image){const cfg=which==='main'?mainBox:sideBox;const w=which==='main'?314:843,h=which==='main'?169:218;bg.add(new Konva.Image({image:image,x:cfg.x,y:cfg.y,width:w*cfg.scale,height:h*cfg.scale,listening:false}));});}
       function redrawBase(){
         bg.destroyChildren();
         Promise.all([svgDataImage(mainSvg,'main'),svgDataImage(sideSvg,'side')]).then(function(){bg.draw();}).catch(function(err){console.error(err);alert('Ring SVG could not be rendered. Please check the ring SVG snippets.');});
+      } {% endcomment %}
+
+      function svgDataImage(svg, which) {
+        const occupiedSlots = [];
+
+        selected.forEach(function(item, index) {
+          if (item && (which === 'side' || index < 4)) {
+            occupiedSlots.push(index);
+          }
+        });
+
+        return svgToImage(
+          svg,
+          metal,
+          occupiedSlots,
+          which
+        ).then(function(image) {
+          const cfg = which === 'main' ? mainBox : sideBox;
+
+          const w = which === 'main' ? 314 : 843;
+          const h = which === 'main' ? 169 : 218;
+
+          bg.add(new Konva.Image({
+            image: image,
+            x: cfg.x,
+            y: cfg.y,
+            width: w * cfg.scale,
+            height: h * cfg.scale,
+            listening: false
+          }));
+        });
       }
+      function redrawBase() {
+        bg.destroyChildren();
+
+        Promise.all([
+          svgDataImage(mainSvg, 'main'),
+          svgDataImage(sideSvg, 'side')
+        ]).then(function() {
+          bg.draw();
+        }).catch(function(err) {
+          console.error(err);
+          alert('Ring SVG could not be rendered. Please check the ring SVG snippets.');
+        });
+      }
+
+
       function imageCenter(slotIndex,view){
         if(view==='main'){
           const p=mainSlots[slotIndex];return{x:mainBox.x+p.x*mainBox.scale,y:mainBox.y+p.y*mainBox.scale};
@@ -1715,11 +1762,31 @@
         let best=-1,distance=Infinity;list.forEach(function(p,i){const d=Math.hypot(x-p.x,y-p.y);if(d<distance){distance=d;best=i;}});
         return{index:best,distance:distance};
       }
-      function repositionAll(){
+
+      {% comment %} function repositionAll(){
         products.destroyChildren();
         selected.forEach(function(item,index){if(!item)return;addVisual(item.image,index,'side',item.key);if(index<4)addVisual(item.image,index,'main',item.key);});
         products.draw();updateCount();
+      } {% endcomment %}
+      function repositionAll() {
+        products.destroyChildren();
+
+        selected.forEach(function(item, index) {
+          if (!item) return;
+
+          addVisual(item.image, index, 'side', item.key);
+
+          if (index < 4) {
+            addVisual(item.image, index, 'main', item.key);
+          }
+        });
+
+        redrawBase();
+
+        products.draw();
+        updateCount();
       }
+
       function removeSelection(index){selected[index]=null;repositionAll();}
       function addProduct(url,title){
         if(!url)return;
