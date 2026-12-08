@@ -534,7 +534,7 @@
         } {% endcomment %}
         /* CALCULATE CLOSER CHARM POSITIONS */
 
-        function getSlotPosition(index) {
+        {% comment %} function getSlotPosition(index) {
           const maxAngle = 55;
           const totalPairs = Math.ceil((slotCount - 1) / 2);
           const angleStep = maxAngle / totalPairs;
@@ -554,7 +554,31 @@
             x: CENTER + radius * Math.sin(radians),
             y: CENTER + radius * Math.cos(radians)
           };
+        } {% endcomment %}
+        
+        function getSlotAngle(index) {
+          const maxAngle = 55;
+          const totalPairs = Math.ceil((slotCount - 1) / 2);
+          const angleStep = maxAngle / totalPairs;
+
+          if (index === 0) return 0;
+
+          const pairNumber = Math.ceil(index / 2);
+          const direction = index % 2 === 1 ? 1 : -1;
+
+          return pairNumber * angleStep * direction;
         }
+
+        function getSlotPosition(index) {
+          const angle = getSlotAngle(index);
+          const radians = (angle * Math.PI) / 180;
+
+          return {
+            x: CENTER + radius * Math.sin(radians),
+            y: CENTER + radius * Math.cos(radians)
+          };
+        }
+
 
         /* FIND NEAREST SLOT AND DISTANCE */
 
