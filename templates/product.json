@@ -12,14 +12,40 @@
     "main": {
       "type": "main-product",
       "blocks": {
-        "giftform_qtJiGp": {
-          "type": "giftform",
+        "title_fkgdAT": {
+          "type": "Title",
           "settings": {}
         },
-        "buy_button_4yhxn4": {
-          "type": "buy-button",
+        "rateing_8EpdH3": {
+          "type": "Rateing",
+          "settings": {}
+        },
+        "price_My8VLH": {
+          "type": "Price",
+          "settings": {}
+        },
+        "description_jNHRpT": {
+          "type": "description",
           "settings": {
-            "enable_quantity_selector": true
+            "pro_desc_text": "",
+            "pro_liquid": ""
+          }
+        },
+        "quantity_ec3rHd": {
+          "type": "quantity",
+          "settings": {}
+        },
+        "variant_yMbrQn": {
+          "type": "Variant",
+          "settings": {
+            "picker_type": "button",
+            "swatch_shape": "circle"
+          }
+        },
+        "button_JPQDUA": {
+          "type": "Button",
+          "settings": {
+            "pro_checkout_btn": false
           }
         },
         "fad_auto_discounts_fad_accessories_addons_frWy3G": {
@@ -40,14 +66,19 @@
         }
       },
       "block_order": [
-        "giftform_qtJiGp",
-        "buy_button_4yhxn4",
+        "title_fkgdAT",
+        "rateing_8EpdH3",
+        "price_My8VLH",
+        "description_jNHRpT",
+        "quantity_ec3rHd",
+        "variant_yMbrQn",
+        "button_JPQDUA",
         "fad_auto_discounts_fad_accessories_addons_frWy3G",
         "fad_auto_discounts_fad_bundle_widget_q44BrH",
         "fad_auto_discounts_fad_display_offers_jR3RtQ"
       ],
       "settings": {
-        "custom_badge": true
+        "image_select": "Image_Hover"
       }
     },
     "1795005617a8168ea8": {
