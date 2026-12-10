@@ -1,727 +1,727 @@
-{% comment %} <div
-  id="circular-customizer-{{ section.id }}"
-  class="circular-customizer"
-  data-base-image="{% if section.settings.base_image != blank %}{{ section.settings.base_image | image_url: width: 1600 }}{% endif %}"
-  data-radius="{{ section.settings.circle_radius }}"
-  data-item-size="{{ section.settings.item_size }}"
-  data-slots="{{ section.settings.slot_count }}"
-  data-ring-slots="{{ section.settings.ring_slot_count }}"
->
-  <div class="circular-customizer-heading">
-    <h2>{{ section.settings.heading }}</h2>
-    <p>{{ section.settings.description }}</p>
-  </div>
-
-  <div class="customizer-mode-tabs" role="tablist" aria-label="Choose design type">
-    <button type="button" class="customizer-mode-tab is-active" data-mode="chair" aria-selected="true">Chair</button>
-    <button type="button" class="customizer-mode-tab" data-mode="ring" aria-selected="false">Ring</button>
-  </div>
-
-  <!-- CHAIR MODE -->
-  <div class="customizer-mode-panel is-active" data-mode-panel="chair">
-    <div class="circular-customizer-layout">
-      <div class="circular-product-panel">
-        <h3>Select Chair Products</h3>
-        <div class="circular-product-counter">
-          <span class="circular-product-count">0</span><span>/</span>
-          <span class="circular-product-max">{{ section.settings.slot_count }}</span>
-          <span>Products Selected</span>
-        </div>
-        <div class="circular-product-grid">
-          {% assign custom_collection = section.settings.collection %}
-          {% if custom_collection != blank %}
-            {% for product in custom_collection.products limit: 50 %}
-              {% if product.featured_image != blank %}
-                <div
-                  class="circular-product-card"
-                  draggable="true"
-                  data-product-title="{{ product.title | escape }}"
-                  data-product-image="{{ product.featured_image | image_url: width: 800 }}"
-                >
-                  <div class="circular-product-image">
-                    <img
-                      src="{{ product.featured_image | image_url: width: 350 }}"
-                      alt="{{ product.title | escape }}"
-                      loading="lazy"
-                      width="350"
-                      height="350"
-                    >
-                  </div>
-                  <p>{{ product.title }}</p>
-                  <button type="button" class="circular-add-product">Add to Circle +</button>
-                </div>
-              {% endif %}
-            {% endfor %}
-          {% else %}
-            <p>Select a Chair collection in section settings.</p>
-          {% endif %}
-        </div>
-      </div>
-
-      <div class="circular-editor-panel">
-        <div class="circular-editor-header">
-          <h3>Your Chair Design</h3>
-          <div class="circular-editor-controls">
-            <span class="circular-angle-label">Image Layout:</span>
-            <button type="button" class="circular-angle-option" data-angle="45">Compact</button>
-            <button type="button" class="circular-angle-option is-active" data-angle="60">Balanced</button>
-            <button type="button" class="circular-angle-option" data-angle="75">Wide</button>
-            <div class="circular-zoom-controls">
-              <button type="button" class="circular-zoom-out" aria-label="Zoom out">−</button>
-              <span class="circular-zoom-level">100%</span>
-              <button type="button" class="circular-zoom-in" aria-label="Zoom in">+</button>
-              <button type="button" class="circular-zoom-reset">Reset Zoom</button>
-            </div>
-            <button type="button" class="circular-clear">Reset Design</button>
-          </div>
-        </div>
-        <div class="circular-canvas-wrapper">
-          <div class="circular-canvas" id="circular-stage-{{ section.id }}"></div>
-        </div>
-        <div class="circular-editor-info">
-          <p>
-            Drag products into the circle. Drag existing images to exchange positions. Click an added image to remove
-            it.
-          </p>
-          <button type="button" class="circular-download">Download Chair Design</button>
-        </div>
-      </div>
+{% comment %}
+  <div
+    id="circular-customizer-{{ section.id }}"
+    class="circular-customizer"
+    data-base-image="{% if section.settings.base_image != blank %}{{ section.settings.base_image | image_url: width: 1600 }}{% endif %}"
+    data-radius="{{ section.settings.circle_radius }}"
+    data-item-size="{{ section.settings.item_size }}"
+    data-slots="{{ section.settings.slot_count }}"
+    data-ring-slots="{{ section.settings.ring_slot_count }}"
+  >
+    <div class="circular-customizer-heading">
+      <h2>{{ section.settings.heading }}</h2>
+      <p>{{ section.settings.description }}</p>
     </div>
-  </div>
 
-  <!-- RING MODE -->
-  <div class="customizer-mode-panel" data-mode-panel="ring" hidden>
-    <div class="circular-customizer-layout">
-      <div class="circular-product-panel">
-        <h3>Select Ring Products</h3>
-        <div class="circular-product-counter">
-          <span class="ring-product-count">0</span><span>/</span>
-          <span class="ring-product-max">{{ section.settings.ring_slot_count }}</span>
-          <span>Products Selected</span>
-        </div>
-        <div class="circular-product-grid ring-product-grid">
-          {% assign ring_collection = section.settings.ring_collection %}
-          {% if ring_collection != blank %}
-            {% for product in ring_collection.products limit: 50 %}
-              {% if product.featured_image != blank %}
-                <div
-                  class="circular-product-card ring-product-card"
-                  draggable="true"
-                  data-product-title="{{ product.title | escape }}"
-                  data-product-image="{{ product.featured_image | image_url: width: 800 }}"
-                >
-                  <div class="circular-product-image">
-                    <img
-                      src="{{ product.featured_image | image_url: width: 350 }}"
-                      alt="{{ product.title | escape }}"
-                      loading="lazy"
-                      width="350"
-                      height="350"
-                    >
+    <div class="customizer-mode-tabs" role="tablist" aria-label="Choose design type">
+      <button type="button" class="customizer-mode-tab is-active" data-mode="chair" aria-selected="true">Chair</button>
+      <button type="button" class="customizer-mode-tab" data-mode="ring" aria-selected="false">Ring</button>
+    </div>
+
+    <!-- CHAIR MODE -->
+    <div class="customizer-mode-panel is-active" data-mode-panel="chair">
+      <div class="circular-customizer-layout">
+        <div class="circular-product-panel">
+          <h3>Select Chair Products</h3>
+          <div class="circular-product-counter">
+            <span class="circular-product-count">0</span><span>/</span>
+            <span class="circular-product-max">{{ section.settings.slot_count }}</span>
+            <span>Products Selected</span>
+          </div>
+          <div class="circular-product-grid">
+            {% assign custom_collection = section.settings.collection %}
+            {% if custom_collection != blank %}
+              {% for product in custom_collection.products limit: 50 %}
+                {% if product.featured_image != blank %}
+                  <div
+                    class="circular-product-card"
+                    draggable="true"
+                    data-product-title="{{ product.title | escape }}"
+                    data-product-image="{{ product.featured_image | image_url: width: 800 }}"
+                  >
+                    <div class="circular-product-image">
+                      <img
+                        src="{{ product.featured_image | image_url: width: 350 }}"
+                        alt="{{ product.title | escape }}"
+                        loading="lazy"
+                        width="350"
+                        height="350"
+                      >
+                    </div>
+                    <p>{{ product.title }}</p>
+                    <button type="button" class="circular-add-product">Add to Circle +</button>
                   </div>
-                  <p>{{ product.title }}</p>
-                  <button type="button" class="circular-add-product ring-add-product">Add to Ring +</button>
-                </div>
-              {% endif %}
-            {% endfor %}
-          {% else %}
-            <p>Select a Ring collection in section settings.</p>
-          {% endif %}
-        </div>
-      </div>
-
-      <div class="circular-editor-panel ring-editor-panel">
-        <div class="circular-editor-header">
-          <h3>Your Ring Design</h3>
-          <div class="circular-editor-controls ring-editor-controls">
-            <div class="ring-metal-controls" aria-label="Ring metal colour">
-              <button type="button" class="ring-metal-option is-active" data-metal="gold">Gold</button>
-              <button type="button" class="ring-metal-option" data-metal="silver">Silver</button>
-            </div>
-            <div class="circular-zoom-controls">
-              <button type="button" class="ring-zoom-out" aria-label="Zoom out">−</button>
-              <span class="ring-zoom-level">100%</span>
-              <button type="button" class="ring-zoom-in" aria-label="Zoom in">+</button>
-              <button type="button" class="ring-zoom-reset">Reset Zoom</button>
-            </div>
-            <button type="button" class="ring-clear">Reset Ring</button>
+                {% endif %}
+              {% endfor %}
+            {% else %}
+              <p>Select a Chair collection in section settings.</p>
+            {% endif %}
           </div>
         </div>
 
-        <div class="ring-canvas-wrapper">
-          <div class="ring-canvas" id="ring-stage-{{ section.id }}"></div>
-        </div>
-        <div class="circular-editor-info">
-          <p>
-            Each selected product appears in the ring top view (first 4 positions) and side view (up to 12 positions).
-            Drag to change position or click an image to remove it.
-          </p>
-          <button type="button" class="ring-download">Download Ring Design</button>
+        <div class="circular-editor-panel">
+          <div class="circular-editor-header">
+            <h3>Your Chair Design</h3>
+            <div class="circular-editor-controls">
+              <span class="circular-angle-label">Image Layout:</span>
+              <button type="button" class="circular-angle-option" data-angle="45">Compact</button>
+              <button type="button" class="circular-angle-option is-active" data-angle="60">Balanced</button>
+              <button type="button" class="circular-angle-option" data-angle="75">Wide</button>
+              <div class="circular-zoom-controls">
+                <button type="button" class="circular-zoom-out" aria-label="Zoom out">−</button>
+                <span class="circular-zoom-level">100%</span>
+                <button type="button" class="circular-zoom-in" aria-label="Zoom in">+</button>
+                <button type="button" class="circular-zoom-reset">Reset Zoom</button>
+              </div>
+              <button type="button" class="circular-clear">Reset Design</button>
+            </div>
+          </div>
+          <div class="circular-canvas-wrapper">
+            <div class="circular-canvas" id="circular-stage-{{ section.id }}"></div>
+          </div>
+          <div class="circular-editor-info">
+            <p>
+              Drag products into the circle. Drag existing images to exchange positions. Click an added image to remove
+              it.
+            </p>
+            <button type="button" class="circular-download">Download Chair Design</button>
+          </div>
         </div>
       </div>
     </div>
+
+    <!-- RING MODE -->
+    <div class="customizer-mode-panel" data-mode-panel="ring" hidden>
+      <div class="circular-customizer-layout">
+        <div class="circular-product-panel">
+          <h3>Select Ring Products</h3>
+          <div class="circular-product-counter">
+            <span class="ring-product-count">0</span><span>/</span>
+            <span class="ring-product-max">{{ section.settings.ring_slot_count }}</span>
+            <span>Products Selected</span>
+          </div>
+          <div class="circular-product-grid ring-product-grid">
+            {% assign ring_collection = section.settings.ring_collection %}
+            {% if ring_collection != blank %}
+              {% for product in ring_collection.products limit: 50 %}
+                {% if product.featured_image != blank %}
+                  <div
+                    class="circular-product-card ring-product-card"
+                    draggable="true"
+                    data-product-title="{{ product.title | escape }}"
+                    data-product-image="{{ product.featured_image | image_url: width: 800 }}"
+                  >
+                    <div class="circular-product-image">
+                      <img
+                        src="{{ product.featured_image | image_url: width: 350 }}"
+                        alt="{{ product.title | escape }}"
+                        loading="lazy"
+                        width="350"
+                        height="350"
+                      >
+                    </div>
+                    <p>{{ product.title }}</p>
+                    <button type="button" class="circular-add-product ring-add-product">Add to Ring +</button>
+                  </div>
+                {% endif %}
+              {% endfor %}
+            {% else %}
+              <p>Select a Ring collection in section settings.</p>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="circular-editor-panel ring-editor-panel">
+          <div class="circular-editor-header">
+            <h3>Your Ring Design</h3>
+            <div class="circular-editor-controls ring-editor-controls">
+              <div class="ring-metal-controls" aria-label="Ring metal colour">
+                <button type="button" class="ring-metal-option is-active" data-metal="gold">Gold</button>
+                <button type="button" class="ring-metal-option" data-metal="silver">Silver</button>
+              </div>
+              <div class="circular-zoom-controls">
+                <button type="button" class="ring-zoom-out" aria-label="Zoom out">−</button>
+                <span class="ring-zoom-level">100%</span>
+                <button type="button" class="ring-zoom-in" aria-label="Zoom in">+</button>
+                <button type="button" class="ring-zoom-reset">Reset Zoom</button>
+              </div>
+              <button type="button" class="ring-clear">Reset Ring</button>
+            </div>
+          </div>
+
+          <div class="ring-canvas-wrapper">
+            <div class="ring-canvas" id="ring-stage-{{ section.id }}"></div>
+          </div>
+          <div class="circular-editor-info">
+            <p>
+              Each selected product appears in the ring top view (first 4 positions) and side view (up to 12 positions).
+              Drag to change position or click an image to remove it.
+            </p>
+            <button type="button" class="ring-download">Download Ring Design</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SVG SOURCE: separate snippets keep the supplied SVG markup out of the visible layout -->
+    <div class="ring-svg-source" aria-hidden="true" hidden>
+      <div class="ring-main-source">{% render 'ring-main-svg' %}</div>
+      <div class="ring-side-source">{% render 'ring-side-svg' %}</div>
+    </div>
   </div>
 
-  <!-- SVG SOURCE: separate snippets keep the supplied SVG markup out of the visible layout -->
-  <div class="ring-svg-source" aria-hidden="true" hidden>
-    <div class="ring-main-source">{% render 'ring-main-svg' %}</div>
-    <div class="ring-side-source">{% render 'ring-side-svg' %}</div>
-  </div>
-</div>
-
-<style>
-  #circular-customizer-{{ section.id }} { padding:50px 20px; background:{{ section.settings.background_color }}; }
-  #circular-customizer-{{ section.id }} * { box-sizing:border-box; }
-  #circular-customizer-{{ section.id }} .circular-customizer-heading { text-align:center; margin-bottom:28px; }
-  #circular-customizer-{{ section.id }} .circular-customizer-heading h2 { font-size:30px; margin:0 0 10px; }
-  #circular-customizer-{{ section.id }} .circular-customizer-heading p { margin:0; color:#777; }
-  #circular-customizer-{{ section.id }} .customizer-mode-tabs { display:flex; justify-content:center; gap:10px; margin:0 auto 25px; }
-  #circular-customizer-{{ section.id }} .customizer-mode-tab { min-width:130px; padding:12px 24px; border:1px solid #333; background:#fff; color:#333; cursor:pointer; }
-  #circular-customizer-{{ section.id }} .customizer-mode-tab.is-active { background:#333; color:#fff; }
-  #circular-customizer-{{ section.id }} .customizer-mode-panel[hidden] { display:none !important; }
-  #circular-customizer-{{ section.id }} .circular-customizer-layout { display:grid; grid-template-columns:300px minmax(0,1fr); gap:25px; max-width:1400px; margin:auto; align-items:start; }
-  #circular-customizer-{{ section.id }} .circular-product-panel,
-  #circular-customizer-{{ section.id }} .circular-editor-panel { background:#fff; padding:20px; border:1px solid #e5e5e5; border-radius:8px; min-width:0; }
-  #circular-customizer-{{ section.id }} .circular-product-panel h3,
-  #circular-customizer-{{ section.id }} .circular-editor-header h3 { margin:0 0 18px; font-size:19px; }
-  #circular-customizer-{{ section.id }} .circular-product-counter { display:flex; align-items:center; gap:5px; margin:-7px 0 15px; font-size:12px; color:#555; }
-  #circular-customizer-{{ section.id }} .circular-product-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
-  #circular-customizer-{{ section.id }} .circular-product-card { min-width:0; padding:8px; border:1px solid #e5e5e5; cursor:grab; border-radius:5px; text-align:center; }
-  #circular-customizer-{{ section.id }} .circular-product-card:hover { border-color:#555; }
-  #circular-customizer-{{ section.id }} .circular-product-image { aspect-ratio:1; background:#f7f7f7; overflow:hidden; }
-  #circular-customizer-{{ section.id }} .circular-product-image img { width:100%; height:100%; object-fit:contain; display:block; }
-  #circular-customizer-{{ section.id }} .circular-product-card p { font-size:12px; margin:9px 0; }
-  #circular-customizer-{{ section.id }} .circular-add-product { width:100%; padding:9px 5px; background:#333; color:#fff; border:0; font-size:11px; cursor:pointer; }
-  #circular-customizer-{{ section.id }} .circular-editor-header { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:15px; }
-  #circular-customizer-{{ section.id }} .circular-editor-header h3 { margin:0; }
-  #circular-customizer-{{ section.id }} .circular-editor-controls { display:flex; align-items:center; justify-content:flex-end; gap:8px; flex-wrap:wrap; }
-  #circular-customizer-{{ section.id }} .circular-zoom-controls { display:flex; align-items:center; gap:6px; }
-  #circular-customizer-{{ section.id }} .circular-zoom-controls button { min-width:34px; min-height:34px; padding:6px 10px; border:1px solid #ddd; background:#fff; color:#333; cursor:pointer; border-radius:4px; font-size:16px; line-height:1; }
-  #circular-customizer-{{ section.id }} .circular-zoom-controls .circular-zoom-reset { font-size:12px; min-width:auto; }
-  #circular-customizer-{{ section.id }} .circular-zoom-level { min-width:44px; text-align:center; font-size:12px; color:#555; font-variant-numeric:tabular-nums; }
-  #circular-customizer-{{ section.id }} .circular-clear,
-  #circular-customizer-{{ section.id }} .ring-clear { padding:9px 15px; background:#777; color:#fff; border:0; cursor:pointer; }
-  #circular-customizer-{{ section.id }} .circular-canvas-wrapper { cursor:grab; touch-action:none; width:100%; max-width:760px; aspect-ratio:1; margin:auto; overflow:hidden; background:#f5f2ed; border:1px dashed #ccc; }
-  #circular-customizer-{{ section.id }} .circular-canvas,
-  #circular-customizer-{{ section.id }} .ring-canvas { width:100%; height:100%; }
-  #circular-customizer-{{ section.id }} .circular-canvas canvas,
-  #circular-customizer-{{ section.id }} .ring-canvas canvas { display:block; width:100% !important; height:100% !important; }
-  #circular-customizer-{{ section.id }} .ring-canvas-wrapper { width:100%; max-width:1000px; aspect-ratio:1000 / 760; margin:auto; overflow:hidden; background:#fff; border:1px dashed #ccc; cursor:grab; touch-action:none; }
-  #circular-customizer-{{ section.id }} .circular-editor-info { text-align:center; padding-top:18px; }
-  #circular-customizer-{{ section.id }} .circular-editor-info p { color:#777; font-size:13px; margin:0 0 10px; }
-  #circular-customizer-{{ section.id }} .circular-download,
-  #circular-customizer-{{ section.id }} .ring-download { padding:13px 25px; background:#333; color:#fff; border:0; cursor:pointer; }
-  #circular-customizer-{{ section.id }} .circular-angle-label { font-size:12px; color:#555; }
-  #circular-customizer-{{ section.id }} .circular-angle-option,
-  #circular-customizer-{{ section.id }} .ring-metal-option { padding:8px 12px; border:1px solid #ddd; background:#fff; color:#333; cursor:pointer; border-radius:4px; font-size:12px; }
-  #circular-customizer-{{ section.id }} .circular-angle-option.is-active,
-  #circular-customizer-{{ section.id }} .ring-metal-option.is-active { background:#333; color:#fff; border-color:#333; }
-  #circular-customizer-{{ section.id }} .ring-metal-controls { display:flex; gap:5px; }
-  #circular-customizer-{{ section.id }} .ring-svg-source { display:none !important; }
-  @media(max-width:850px) {
-    #circular-customizer-{{ section.id }} .circular-customizer-layout { grid-template-columns:1fr; }
-    #circular-customizer-{{ section.id }} .circular-product-panel { order:1; }
-    #circular-customizer-{{ section.id }} .circular-editor-panel { order:2; }
-  }
-  @media(max-width:550px) {
-    #circular-customizer-{{ section.id }} { padding:30px 12px; }
-    #circular-customizer-{{ section.id }} .circular-customizer-heading h2 { font-size:23px; }
-    #circular-customizer-{{ section.id }} .circular-editor-panel,
-    #circular-customizer-{{ section.id }} .circular-product-panel { padding:12px; }
-    #circular-customizer-{{ section.id }} .customizer-mode-tab { min-width:110px; }
-    #circular-customizer-{{ section.id }} .ring-editor-controls { justify-content:flex-start; }
-  }
-</style>
-
-<script>
-  (function () {
-    const root = document.getElementById('circular-customizer-{{ section.id }}');
-    if (!root || root.dataset.initialized === 'true') return;
-    root.dataset.initialized = 'true';
-
-    function loadKonva() {
-      return new Promise(function(resolve, reject) {
-        if (window.Konva) return resolve();
-        let script = document.querySelector('script[data-konva-library]');
-        if (script) {
-          script.addEventListener('load', resolve, { once:true });
-          script.addEventListener('error', reject, { once:true });
-          return;
-        }
-        script = document.createElement('script');
-        script.src = 'https://unpkg.com/konva@10/konva.min.js';
-        script.dataset.konvaLibrary = 'true';
-        script.onload = resolve;
-        script.onerror = reject;
-        document.head.appendChild(script);
-      });
+  <style>
+    #circular-customizer-{{ section.id }} { padding:50px 20px; background:{{ section.settings.background_color }}; }
+    #circular-customizer-{{ section.id }} * { box-sizing:border-box; }
+    #circular-customizer-{{ section.id }} .circular-customizer-heading { text-align:center; margin-bottom:28px; }
+    #circular-customizer-{{ section.id }} .circular-customizer-heading h2 { font-size:30px; margin:0 0 10px; }
+    #circular-customizer-{{ section.id }} .circular-customizer-heading p { margin:0; color:#777; }
+    #circular-customizer-{{ section.id }} .customizer-mode-tabs { display:flex; justify-content:center; gap:10px; margin:0 auto 25px; }
+    #circular-customizer-{{ section.id }} .customizer-mode-tab { min-width:130px; padding:12px 24px; border:1px solid #333; background:#fff; color:#333; cursor:pointer; }
+    #circular-customizer-{{ section.id }} .customizer-mode-tab.is-active { background:#333; color:#fff; }
+    #circular-customizer-{{ section.id }} .customizer-mode-panel[hidden] { display:none !important; }
+    #circular-customizer-{{ section.id }} .circular-customizer-layout { display:grid; grid-template-columns:300px minmax(0,1fr); gap:25px; max-width:1400px; margin:auto; align-items:start; }
+    #circular-customizer-{{ section.id }} .circular-product-panel,
+    #circular-customizer-{{ section.id }} .circular-editor-panel { background:#fff; padding:20px; border:1px solid #e5e5e5; border-radius:8px; min-width:0; }
+    #circular-customizer-{{ section.id }} .circular-product-panel h3,
+    #circular-customizer-{{ section.id }} .circular-editor-header h3 { margin:0 0 18px; font-size:19px; }
+    #circular-customizer-{{ section.id }} .circular-product-counter { display:flex; align-items:center; gap:5px; margin:-7px 0 15px; font-size:12px; color:#555; }
+    #circular-customizer-{{ section.id }} .circular-product-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+    #circular-customizer-{{ section.id }} .circular-product-card { min-width:0; padding:8px; border:1px solid #e5e5e5; cursor:grab; border-radius:5px; text-align:center; }
+    #circular-customizer-{{ section.id }} .circular-product-card:hover { border-color:#555; }
+    #circular-customizer-{{ section.id }} .circular-product-image { aspect-ratio:1; background:#f7f7f7; overflow:hidden; }
+    #circular-customizer-{{ section.id }} .circular-product-image img { width:100%; height:100%; object-fit:contain; display:block; }
+    #circular-customizer-{{ section.id }} .circular-product-card p { font-size:12px; margin:9px 0; }
+    #circular-customizer-{{ section.id }} .circular-add-product { width:100%; padding:9px 5px; background:#333; color:#fff; border:0; font-size:11px; cursor:pointer; }
+    #circular-customizer-{{ section.id }} .circular-editor-header { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:15px; }
+    #circular-customizer-{{ section.id }} .circular-editor-header h3 { margin:0; }
+    #circular-customizer-{{ section.id }} .circular-editor-controls { display:flex; align-items:center; justify-content:flex-end; gap:8px; flex-wrap:wrap; }
+    #circular-customizer-{{ section.id }} .circular-zoom-controls { display:flex; align-items:center; gap:6px; }
+    #circular-customizer-{{ section.id }} .circular-zoom-controls button { min-width:34px; min-height:34px; padding:6px 10px; border:1px solid #ddd; background:#fff; color:#333; cursor:pointer; border-radius:4px; font-size:16px; line-height:1; }
+    #circular-customizer-{{ section.id }} .circular-zoom-controls .circular-zoom-reset { font-size:12px; min-width:auto; }
+    #circular-customizer-{{ section.id }} .circular-zoom-level { min-width:44px; text-align:center; font-size:12px; color:#555; font-variant-numeric:tabular-nums; }
+    #circular-customizer-{{ section.id }} .circular-clear,
+    #circular-customizer-{{ section.id }} .ring-clear { padding:9px 15px; background:#777; color:#fff; border:0; cursor:pointer; }
+    #circular-customizer-{{ section.id }} .circular-canvas-wrapper { cursor:grab; touch-action:none; width:100%; max-width:760px; aspect-ratio:1; margin:auto; overflow:hidden; background:#f5f2ed; border:1px dashed #ccc; }
+    #circular-customizer-{{ section.id }} .circular-canvas,
+    #circular-customizer-{{ section.id }} .ring-canvas { width:100%; height:100%; }
+    #circular-customizer-{{ section.id }} .circular-canvas canvas,
+    #circular-customizer-{{ section.id }} .ring-canvas canvas { display:block; width:100% !important; height:100% !important; }
+    #circular-customizer-{{ section.id }} .ring-canvas-wrapper { width:100%; max-width:1000px; aspect-ratio:1000 / 760; margin:auto; overflow:hidden; background:#fff; border:1px dashed #ccc; cursor:grab; touch-action:none; }
+    #circular-customizer-{{ section.id }} .circular-editor-info { text-align:center; padding-top:18px; }
+    #circular-customizer-{{ section.id }} .circular-editor-info p { color:#777; font-size:13px; margin:0 0 10px; }
+    #circular-customizer-{{ section.id }} .circular-download,
+    #circular-customizer-{{ section.id }} .ring-download { padding:13px 25px; background:#333; color:#fff; border:0; cursor:pointer; }
+    #circular-customizer-{{ section.id }} .circular-angle-label { font-size:12px; color:#555; }
+    #circular-customizer-{{ section.id }} .circular-angle-option,
+    #circular-customizer-{{ section.id }} .ring-metal-option { padding:8px 12px; border:1px solid #ddd; background:#fff; color:#333; cursor:pointer; border-radius:4px; font-size:12px; }
+    #circular-customizer-{{ section.id }} .circular-angle-option.is-active,
+    #circular-customizer-{{ section.id }} .ring-metal-option.is-active { background:#333; color:#fff; border-color:#333; }
+    #circular-customizer-{{ section.id }} .ring-metal-controls { display:flex; gap:5px; }
+    #circular-customizer-{{ section.id }} .ring-svg-source { display:none !important; }
+    @media(max-width:850px) {
+      #circular-customizer-{{ section.id }} .circular-customizer-layout { grid-template-columns:1fr; }
+      #circular-customizer-{{ section.id }} .circular-product-panel { order:1; }
+      #circular-customizer-{{ section.id }} .circular-editor-panel { order:2; }
     }
+    @media(max-width:550px) {
+      #circular-customizer-{{ section.id }} { padding:30px 12px; }
+      #circular-customizer-{{ section.id }} .circular-customizer-heading h2 { font-size:23px; }
+      #circular-customizer-{{ section.id }} .circular-editor-panel,
+      #circular-customizer-{{ section.id }} .circular-product-panel { padding:12px; }
+      #circular-customizer-{{ section.id }} .customizer-mode-tab { min-width:110px; }
+      #circular-customizer-{{ section.id }} .ring-editor-controls { justify-content:flex-start; }
+    }
+  </style>
 
-    function svgToImage(svgElement, metal, occupiedSlots, view) {
+  <script>
+    (function () {
+      const root = document.getElementById('circular-customizer-{{ section.id }}');
+      if (!root || root.dataset.initialized === 'true') return;
+      root.dataset.initialized = 'true';
+
+      function loadKonva() {
         return new Promise(function(resolve, reject) {
-          if (!svgElement) {
-            return reject(new Error('Ring SVG snippet is missing.'));
+          if (window.Konva) return resolve();
+          let script = document.querySelector('script[data-konva-library]');
+          if (script) {
+            script.addEventListener('load', resolve, { once:true });
+            script.addEventListener('error', reject, { once:true });
+            return;
           }
+          script = document.createElement('script');
+          script.src = 'https://unpkg.com/konva@10/konva.min.js';
+          script.dataset.konvaLibrary = 'true';
+          script.onload = resolve;
+          script.onerror = reject;
+          document.head.appendChild(script);
+        });
+      }
 
-          const clone = svgElement.cloneNode(true);
-
-          clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-
-          const style = document.createElementNS(
-            'http://www.w3.org/2000/svg',
-            'style'
-          );
-
-          style.textContent = metal === 'silver'
-            ? '.gold_path,.gold_defs{display:none!important}.silver_path,.silver_defs{display:initial!important}'
-            : '.silver_path,.silver_defs{display:none!important}.gold_path,.gold_defs{display:initial!important}';
-
-          clone.insertBefore(style, clone.firstChild);
-
-          // Hide white circles for slots containing products
-          occupiedSlots.forEach(function(index) {
-            let slotElement = null;
-
-            if (view === 'main') {
-              const mainSlotIds = [5, 8, 6, 7];
-              slotElement = clone.querySelector(
-                '#main-slot-' + mainSlotIds[index]
-              );
-            } else {
-              slotElement = clone.querySelector(
-                '#slot-' + (index + 1)
-              );
+      function svgToImage(svgElement, metal, occupiedSlots, view) {
+          return new Promise(function(resolve, reject) {
+            if (!svgElement) {
+              return reject(new Error('Ring SVG snippet is missing.'));
             }
 
-            if (slotElement) {
-              const whiteCircle = slotElement.querySelector('.center-zoom-dot');
+            const clone = svgElement.cloneNode(true);
 
-              if (whiteCircle) {
-                whiteCircle.style.display = 'none';
+            clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+
+            const style = document.createElementNS(
+              'http://www.w3.org/2000/svg',
+              'style'
+            );
+
+            style.textContent = metal === 'silver'
+              ? '.gold_path,.gold_defs{display:none!important}.silver_path,.silver_defs{display:initial!important}'
+              : '.silver_path,.silver_defs{display:none!important}.gold_path,.gold_defs{display:initial!important}';
+
+            clone.insertBefore(style, clone.firstChild);
+
+            // Hide white circles for slots containing products
+            occupiedSlots.forEach(function(index) {
+              let slotElement = null;
+
+              if (view === 'main') {
+                const mainSlotIds = [5, 8, 6, 7];
+                slotElement = clone.querySelector(
+                  '#main-slot-' + mainSlotIds[index]
+                );
+              } else {
+                slotElement = clone.querySelector(
+                  '#slot-' + (index + 1)
+                );
               }
+
+              if (slotElement) {
+                const whiteCircle = slotElement.querySelector('.center-zoom-dot');
+
+                if (whiteCircle) {
+                  whiteCircle.style.display = 'none';
+                }
+              }
+            });
+
+            const markup = new XMLSerializer().serializeToString(clone);
+
+            const blob = new Blob([markup], {
+              type: 'image/svg+xml;charset=utf-8'
+            });
+
+            const objectUrl = URL.createObjectURL(blob);
+            const image = new Image();
+
+            image.onload = function() {
+              URL.revokeObjectURL(objectUrl);
+              resolve(image);
+            };
+
+            image.onerror = function() {
+              URL.revokeObjectURL(objectUrl);
+              reject(new Error('Unable to render ring SVG.'));
+            };
+
+            image.src = objectUrl;
+          });
+      }
+
+      loadKonva().then(function() {
+        initChairDesigner();
+        initRingDesigner();
+        initModeTabs();
+      }).catch(function(error) {
+        console.error('Konva loading error:', error);
+        alert('Customizer could not be loaded. Please refresh the page.');
+      });
+
+      function initModeTabs() {
+        const tabs = root.querySelectorAll('.customizer-mode-tab');
+        const panels = root.querySelectorAll('.customizer-mode-panel');
+        tabs.forEach(function(tab) {
+          tab.addEventListener('click', function() {
+            const mode = tab.dataset.mode;
+            tabs.forEach(function(item) {
+              const active = item === tab;
+              item.classList.toggle('is-active', active);
+              item.setAttribute('aria-selected', active ? 'true' : 'false');
+            });
+            panels.forEach(function(panel) {
+              const active = panel.dataset.modePanel === mode;
+              panel.hidden = !active;
+              panel.classList.toggle('is-active', active);
+            });
+            window.dispatchEvent(new Event('resize'));
+          });
+        });
+      }
+
+      /* CHAIR DESIGNER: existing circular functionality retained */
+      function initChairDesigner() {
+        const container = root.querySelector('.circular-canvas');
+        if (!container) return;
+        const SIZE = 800, CENTER = 400;
+        const radius = ((SIZE * Number(root.dataset.radius)) / 100) * 0.45;
+        const itemSize = Number(root.dataset.itemSize) * 1.25;
+        const slotCount = Math.max(0, Math.floor(Number(root.dataset.slots)));
+        const snapDistance = Math.max(55, itemSize * 3.15);
+        if (!Number.isFinite(slotCount) || slotCount < 1) return;
+
+        const countEl = root.querySelector('.circular-product-count');
+        const maxEl = root.querySelector('.circular-product-max');
+        const angleButtons = root.querySelectorAll('.circular-angle-option');
+        let activeAngleButton = root.querySelector('.circular-angle-option.is-active');
+        let maxAngle = activeAngleButton ? Number(activeAngleButton.dataset.angle) : 60;
+        let pending = 0, zoom = 1;
+        const stage = new Konva.Stage({ container:container, width:SIZE, height:SIZE, draggable:true });
+        const bgLayer = new Konva.Layer(), productLayer = new Konva.Layer();
+        stage.add(bgLayer); stage.add(productLayer);
+        let slots = new Array(slotCount).fill(null);
+        const MIN_ZOOM=.5, MAX_ZOOM=2.5, STEP=.1;
+
+        function updateCount() {
+          const count = slots.filter(Boolean).length;
+          if (countEl) countEl.textContent = count;
+          if (maxEl) maxEl.textContent = slotCount;
+        }
+        function applyZoom(value) {
+          zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, value));
+          stage.scale({x:zoom,y:zoom});
+          stage.position({x:CENTER*(1-zoom),y:CENTER*(1-zoom)});
+          const label = root.querySelector('.circular-zoom-level');
+          if (label) label.textContent = Math.round(zoom*100)+'%';
+          stage.batchDraw();
+        }
+        stage.dragBoundFunc(function(pos) {
+          if (zoom <= 1) return {x:CENTER*(1-zoom),y:CENTER*(1-zoom)};
+          const min = SIZE*(1-zoom);
+          return {x:Math.max(min,Math.min(0,pos.x)),y:Math.max(min,Math.min(0,pos.y))};
+        });
+        function addBase(url) {
+          if (!url) return;
+          const img = new Image(); img.crossOrigin='anonymous';
+          img.onload=function() {
+            const scale=Math.min(SIZE/img.width,SIZE/img.height);
+            bgLayer.add(new Konva.Image({image:img,x:CENTER-img.width*scale/2,y:CENTER-img.height*scale/2,width:img.width*scale,height:img.height*scale,listening:false}));
+            bgLayer.draw();
+          };
+          img.src=url;
+        }
+        addBase(root.dataset.baseImage);
+        function slotAngle(i) {
+          const pairs=Math.ceil((slotCount-1)/2);
+          if (i===0 || !pairs) return 0;
+          return Math.ceil(i/2)*(maxAngle/pairs)*(i%2===1?1:-1);
+        }
+        function slotPosition(i) {
+          const rad=slotAngle(i)*Math.PI/180;
+          return {x:CENTER+radius*Math.sin(rad),y:CENTER+radius*Math.cos(rad)};
+        }
+        function nearest(x,y) {
+          let index=-1, distance=Infinity;
+          for(let i=0;i<slotCount;i++) {
+            const p=slotPosition(i), d=Math.hypot(x-p.x,y-p.y);
+            if(d<distance){distance=d;index=i;}
+          }
+          return {index:index,distance:distance};
+        }
+        function position(node,index) {
+          const p=slotPosition(index);
+          node.offset({x:node.width()/2,y:node.height()/2});
+          node.position(p);
+          node.rotation(-slotAngle(index));
+        }
+        function removeNode(node) {
+          const i=node.getAttr('slotIndex');
+          if(slots[i]===node) slots[i]=null;
+          node.destroy(); updateCount(); productLayer.batchDraw();
+        }
+        function enableDrag(node) {
+          node.on('dragstart',function(){node.setAttr('previousSlot',node.getAttr('slotIndex'));node.moveToTop();});
+          node.on('dragend',function(){
+            const old=node.getAttr('previousSlot'), found=nearest(node.x(),node.y()), next=found.index;
+            if(next<0 || found.distance>snapDistance){position(node,old);productLayer.draw();return;}
+            if(next===old){position(node,old);productLayer.draw();return;}
+            const other=slots[next]; slots[old]=other; slots[next]=node;
+            node.setAttr('slotIndex',next); position(node,next);
+            if(other){other.setAttr('slotIndex',old);position(other,old);}
+            updateCount(); productLayer.draw();
+          });
+        }
+        function addProduct(url,title) {
+          if(!url) return;
+          if(slots.filter(Boolean).length+pending>=slotCount){alert('Maximum '+slotCount+' chair products can be added.');return;}
+          pending++;
+          const img=new Image();img.crossOrigin='anonymous';
+          let finished=false;
+          function done(){if(!finished){finished=true;pending=Math.max(0,pending-1);}}
+          img.onload=function(){
+            done();const index=slots.findIndex(function(n){return !n;});
+            if(index<0)return;
+            const node=new Konva.Image({image:img,width:itemSize,height:itemSize,draggable:true,title:title,name:'chair-product'});
+            node.setAttr('slotIndex',index);position(node,index);slots[index]=node;productLayer.add(node);enableDrag(node);
+            node.on('click tap',function(){if(!node.isDragging())removeNode(node);});
+            updateCount();productLayer.batchDraw();
+          };
+          img.onerror=function(){done();alert('Unable to load product image.');};
+          img.src=url;
+        }
+        angleButtons.forEach(function(button) {
+          button.setAttribute('aria-pressed',button.classList.contains('is-active')?'true':'false');
+          button.addEventListener('click',function(){
+            const a=Number(button.dataset.angle);if(!Number.isFinite(a)||a<=0||a>=180)return;
+            maxAngle=a;angleButtons.forEach(function(b){b.classList.toggle('is-active',b===button);b.setAttribute('aria-pressed',b===button?'true':'false');});
+            slots.forEach(function(node,i){if(node)position(node,i);});productLayer.batchDraw();
+          });
+        });
+        root.querySelectorAll('.circular-product-card:not(.ring-product-card)').forEach(function(card){
+          const url=card.dataset.productImage,title=card.dataset.productTitle;
+          const button=card.querySelector('.circular-add-product');
+          if(button)button.addEventListener('click',function(){addProduct(url,title);});
+          card.addEventListener('dragstart',function(e){e.dataTransfer.setData('application/x-chair-product',JSON.stringify({url:url,title:title}));e.dataTransfer.effectAllowed='copy';});
+        });
+        container.addEventListener('dragover',function(e){e.preventDefault();});
+        container.addEventListener('drop',function(e){e.preventDefault();const raw=e.dataTransfer.getData('application/x-chair-product');if(!raw)return;try{const p=JSON.parse(raw);addProduct(p.url,p.title);}catch(err){console.error(err);}});
+
+        const clear=root.querySelector('.circular-clear');
+        if(clear)clear.addEventListener('click',function(){slots.forEach(function(n){if(n)n.destroy();});slots=new Array(slotCount).fill(null);updateCount();productLayer.draw();});
+
+
+
+        const zin=root.querySelector('.circular-zoom-in'),zout=root.querySelector('.circular-zoom-out'),zreset=root.querySelector('.circular-zoom-reset');
+        if(zin)zin.addEventListener('click',function(){applyZoom(zoom+STEP);});
+        if(zout)zout.addEventListener('click',function(){applyZoom(zoom-STEP);});
+        if(zreset)zreset.addEventListener('click',function(){applyZoom(1);});
+        const download=root.querySelector('.circular-download');
+        if(download)download.addEventListener('click',function(){
+          if(!slots.some(Boolean)){alert('Please add products to your chair design.');return;}
+          const oldZoom=zoom,oldPos=stage.position();
+          try{
+            stage.scale({x:1,y:1});stage.position({x:0,y:0});stage.draw();
+            const url=stage.toDataURL({pixelRatio:2,mimeType:'image/png'});
+            applyZoom(oldZoom);stage.position(oldPos);stage.draw();
+            const a=document.createElement('a');a.href=url;a.download='chair-product-design.png';a.click();
+          }catch(err){console.error(err);applyZoom(oldZoom);stage.position(oldPos);alert('Unable to export design. Check image permissions.');}
+        });
+        applyZoom(1);updateCount();productLayer.draw();
+      }
+
+      /* RING DESIGNER: one shared selection fills the 4 top-view and 12 side-view markers */
+      function initRingDesigner() {
+        const container=root.querySelector('.ring-canvas');
+        if(!container)return;
+        const WIDTH=1000,HEIGHT=760,MAX=Math.min(12,Math.max(1,Number(root.dataset.ringSlots)||12));
+        const countEl=root.querySelector('.ring-product-count'),maxEl=root.querySelector('.ring-product-max');
+        if(maxEl)maxEl.textContent=MAX;
+        const stage=new Konva.Stage({container:container,width:WIDTH,height:HEIGHT,draggable:true});
+        const bg=new Konva.Layer(),products=new Konva.Layer();stage.add(bg);stage.add(products);
+        let selected=new Array(MAX).fill(null),pending=0,zoom=1,metal='gold';
+        const mainSvg=root.querySelector('.ring-main-source svg'),sideSvg=root.querySelector('.ring-side-source svg');
+        const mainSlots=[{x:37.2,y:115.9},{x:279.1,y:115.9},{x:119.9,y:136.2},{x:207.8,y:136.2}];
+        const sideSlots=[50.1,118.3,186.5,254.7,322,391.4,458.7,527.1,595.6,663.8,731.9,800.2].map(function(x){return{x:x,y:107.4};});
+
+        const mainBox={x:295,y:95,scale:1.2},sideBox={x:78,y:475,scale:1};
+
+        const MIN=.5,MAX_Z=2.5,STEP=.1;
+        function updateCount(){const n=selected.filter(Boolean).length;if(countEl)countEl.textContent=n;}
+        function applyZoom(v){zoom=Math.max(MIN,Math.min(MAX_Z,v));stage.scale({x:zoom,y:zoom});stage.position({x:WIDTH*(1-zoom)/2,y:HEIGHT*(1-zoom)/2});const label=root.querySelector('.ring-zoom-level');if(label)label.textContent=Math.round(zoom*100)+'%';stage.batchDraw();}
+        stage.dragBoundFunc(function(p){if(zoom<=1)return{x:WIDTH*(1-zoom)/2,y:HEIGHT*(1-zoom)/2};const minX=WIDTH*(1-zoom),minY=HEIGHT*(1-zoom);return{x:Math.max(minX,Math.min(0,p.x)),y:Math.max(minY,Math.min(0,p.y))};});
+
+
+        function svgDataImage(svg, which) {
+          const occupiedSlots = [];
+
+          selected.forEach(function(item, index) {
+            if (item && (which === 'side' || index < 4)) {
+              occupiedSlots.push(index);
             }
           });
 
-          const markup = new XMLSerializer().serializeToString(clone);
+          return svgToImage(
+            svg,
+            metal,
+            occupiedSlots,
+            which
+          ).then(function(image) {
+            const cfg = which === 'main' ? mainBox : sideBox;
 
-          const blob = new Blob([markup], {
-            type: 'image/svg+xml;charset=utf-8'
+            const w = which === 'main' ? 314 : 843;
+            const h = which === 'main' ? 169 : 218;
+
+            bg.add(new Konva.Image({
+              image: image,
+              x: cfg.x,
+              y: cfg.y,
+              width: w * cfg.scale,
+              height: h * cfg.scale,
+              listening: false
+            }));
           });
-
-          const objectUrl = URL.createObjectURL(blob);
-          const image = new Image();
-
-          image.onload = function() {
-            URL.revokeObjectURL(objectUrl);
-            resolve(image);
-          };
-
-          image.onerror = function() {
-            URL.revokeObjectURL(objectUrl);
-            reject(new Error('Unable to render ring SVG.'));
-          };
-
-          image.src = objectUrl;
-        });
-    }
-
-    loadKonva().then(function() {
-      initChairDesigner();
-      initRingDesigner();
-      initModeTabs();
-    }).catch(function(error) {
-      console.error('Konva loading error:', error);
-      alert('Customizer could not be loaded. Please refresh the page.');
-    });
-
-    function initModeTabs() {
-      const tabs = root.querySelectorAll('.customizer-mode-tab');
-      const panels = root.querySelectorAll('.customizer-mode-panel');
-      tabs.forEach(function(tab) {
-        tab.addEventListener('click', function() {
-          const mode = tab.dataset.mode;
-          tabs.forEach(function(item) {
-            const active = item === tab;
-            item.classList.toggle('is-active', active);
-            item.setAttribute('aria-selected', active ? 'true' : 'false');
-          });
-          panels.forEach(function(panel) {
-            const active = panel.dataset.modePanel === mode;
-            panel.hidden = !active;
-            panel.classList.toggle('is-active', active);
-          });
-          window.dispatchEvent(new Event('resize'));
-        });
-      });
-    }
-
-    /* CHAIR DESIGNER: existing circular functionality retained */
-    function initChairDesigner() {
-      const container = root.querySelector('.circular-canvas');
-      if (!container) return;
-      const SIZE = 800, CENTER = 400;
-      const radius = ((SIZE * Number(root.dataset.radius)) / 100) * 0.45;
-      const itemSize = Number(root.dataset.itemSize) * 1.25;
-      const slotCount = Math.max(0, Math.floor(Number(root.dataset.slots)));
-      const snapDistance = Math.max(55, itemSize * 3.15);
-      if (!Number.isFinite(slotCount) || slotCount < 1) return;
-
-      const countEl = root.querySelector('.circular-product-count');
-      const maxEl = root.querySelector('.circular-product-max');
-      const angleButtons = root.querySelectorAll('.circular-angle-option');
-      let activeAngleButton = root.querySelector('.circular-angle-option.is-active');
-      let maxAngle = activeAngleButton ? Number(activeAngleButton.dataset.angle) : 60;
-      let pending = 0, zoom = 1;
-      const stage = new Konva.Stage({ container:container, width:SIZE, height:SIZE, draggable:true });
-      const bgLayer = new Konva.Layer(), productLayer = new Konva.Layer();
-      stage.add(bgLayer); stage.add(productLayer);
-      let slots = new Array(slotCount).fill(null);
-      const MIN_ZOOM=.5, MAX_ZOOM=2.5, STEP=.1;
-
-      function updateCount() {
-        const count = slots.filter(Boolean).length;
-        if (countEl) countEl.textContent = count;
-        if (maxEl) maxEl.textContent = slotCount;
-      }
-      function applyZoom(value) {
-        zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, value));
-        stage.scale({x:zoom,y:zoom});
-        stage.position({x:CENTER*(1-zoom),y:CENTER*(1-zoom)});
-        const label = root.querySelector('.circular-zoom-level');
-        if (label) label.textContent = Math.round(zoom*100)+'%';
-        stage.batchDraw();
-      }
-      stage.dragBoundFunc(function(pos) {
-        if (zoom <= 1) return {x:CENTER*(1-zoom),y:CENTER*(1-zoom)};
-        const min = SIZE*(1-zoom);
-        return {x:Math.max(min,Math.min(0,pos.x)),y:Math.max(min,Math.min(0,pos.y))};
-      });
-      function addBase(url) {
-        if (!url) return;
-        const img = new Image(); img.crossOrigin='anonymous';
-        img.onload=function() {
-          const scale=Math.min(SIZE/img.width,SIZE/img.height);
-          bgLayer.add(new Konva.Image({image:img,x:CENTER-img.width*scale/2,y:CENTER-img.height*scale/2,width:img.width*scale,height:img.height*scale,listening:false}));
-          bgLayer.draw();
-        };
-        img.src=url;
-      }
-      addBase(root.dataset.baseImage);
-      function slotAngle(i) {
-        const pairs=Math.ceil((slotCount-1)/2);
-        if (i===0 || !pairs) return 0;
-        return Math.ceil(i/2)*(maxAngle/pairs)*(i%2===1?1:-1);
-      }
-      function slotPosition(i) {
-        const rad=slotAngle(i)*Math.PI/180;
-        return {x:CENTER+radius*Math.sin(rad),y:CENTER+radius*Math.cos(rad)};
-      }
-      function nearest(x,y) {
-        let index=-1, distance=Infinity;
-        for(let i=0;i<slotCount;i++) {
-          const p=slotPosition(i), d=Math.hypot(x-p.x,y-p.y);
-          if(d<distance){distance=d;index=i;}
         }
-        return {index:index,distance:distance};
-      }
-      function position(node,index) {
-        const p=slotPosition(index);
-        node.offset({x:node.width()/2,y:node.height()/2});
-        node.position(p);
-        node.rotation(-slotAngle(index));
-      }
-      function removeNode(node) {
-        const i=node.getAttr('slotIndex');
-        if(slots[i]===node) slots[i]=null;
-        node.destroy(); updateCount(); productLayer.batchDraw();
-      }
-      function enableDrag(node) {
-        node.on('dragstart',function(){node.setAttr('previousSlot',node.getAttr('slotIndex'));node.moveToTop();});
-        node.on('dragend',function(){
-          const old=node.getAttr('previousSlot'), found=nearest(node.x(),node.y()), next=found.index;
-          if(next<0 || found.distance>snapDistance){position(node,old);productLayer.draw();return;}
-          if(next===old){position(node,old);productLayer.draw();return;}
-          const other=slots[next]; slots[old]=other; slots[next]=node;
-          node.setAttr('slotIndex',next); position(node,next);
-          if(other){other.setAttr('slotIndex',old);position(other,old);}
-          updateCount(); productLayer.draw();
-        });
-      }
-      function addProduct(url,title) {
-        if(!url) return;
-        if(slots.filter(Boolean).length+pending>=slotCount){alert('Maximum '+slotCount+' chair products can be added.');return;}
-        pending++;
-        const img=new Image();img.crossOrigin='anonymous';
-        let finished=false;
-        function done(){if(!finished){finished=true;pending=Math.max(0,pending-1);}}
-        img.onload=function(){
-          done();const index=slots.findIndex(function(n){return !n;});
-          if(index<0)return;
-          const node=new Konva.Image({image:img,width:itemSize,height:itemSize,draggable:true,title:title,name:'chair-product'});
-          node.setAttr('slotIndex',index);position(node,index);slots[index]=node;productLayer.add(node);enableDrag(node);
-          node.on('click tap',function(){if(!node.isDragging())removeNode(node);});
-          updateCount();productLayer.batchDraw();
-        };
-        img.onerror=function(){done();alert('Unable to load product image.');};
-        img.src=url;
-      }
-      angleButtons.forEach(function(button) {
-        button.setAttribute('aria-pressed',button.classList.contains('is-active')?'true':'false');
-        button.addEventListener('click',function(){
-          const a=Number(button.dataset.angle);if(!Number.isFinite(a)||a<=0||a>=180)return;
-          maxAngle=a;angleButtons.forEach(function(b){b.classList.toggle('is-active',b===button);b.setAttribute('aria-pressed',b===button?'true':'false');});
-          slots.forEach(function(node,i){if(node)position(node,i);});productLayer.batchDraw();
-        });
-      });
-      root.querySelectorAll('.circular-product-card:not(.ring-product-card)').forEach(function(card){
-        const url=card.dataset.productImage,title=card.dataset.productTitle;
-        const button=card.querySelector('.circular-add-product');
-        if(button)button.addEventListener('click',function(){addProduct(url,title);});
-        card.addEventListener('dragstart',function(e){e.dataTransfer.setData('application/x-chair-product',JSON.stringify({url:url,title:title}));e.dataTransfer.effectAllowed='copy';});
-      });
-      container.addEventListener('dragover',function(e){e.preventDefault();});
-      container.addEventListener('drop',function(e){e.preventDefault();const raw=e.dataTransfer.getData('application/x-chair-product');if(!raw)return;try{const p=JSON.parse(raw);addProduct(p.url,p.title);}catch(err){console.error(err);}});
+        function redrawBase() {
+          bg.destroyChildren();
 
-      const clear=root.querySelector('.circular-clear');
-      if(clear)clear.addEventListener('click',function(){slots.forEach(function(n){if(n)n.destroy();});slots=new Array(slotCount).fill(null);updateCount();productLayer.draw();});
-
-
-
-      const zin=root.querySelector('.circular-zoom-in'),zout=root.querySelector('.circular-zoom-out'),zreset=root.querySelector('.circular-zoom-reset');
-      if(zin)zin.addEventListener('click',function(){applyZoom(zoom+STEP);});
-      if(zout)zout.addEventListener('click',function(){applyZoom(zoom-STEP);});
-      if(zreset)zreset.addEventListener('click',function(){applyZoom(1);});
-      const download=root.querySelector('.circular-download');
-      if(download)download.addEventListener('click',function(){
-        if(!slots.some(Boolean)){alert('Please add products to your chair design.');return;}
-        const oldZoom=zoom,oldPos=stage.position();
-        try{
-          stage.scale({x:1,y:1});stage.position({x:0,y:0});stage.draw();
-          const url=stage.toDataURL({pixelRatio:2,mimeType:'image/png'});
-          applyZoom(oldZoom);stage.position(oldPos);stage.draw();
-          const a=document.createElement('a');a.href=url;a.download='chair-product-design.png';a.click();
-        }catch(err){console.error(err);applyZoom(oldZoom);stage.position(oldPos);alert('Unable to export design. Check image permissions.');}
-      });
-      applyZoom(1);updateCount();productLayer.draw();
-    }
-
-    /* RING DESIGNER: one shared selection fills the 4 top-view and 12 side-view markers */
-    function initRingDesigner() {
-      const container=root.querySelector('.ring-canvas');
-      if(!container)return;
-      const WIDTH=1000,HEIGHT=760,MAX=Math.min(12,Math.max(1,Number(root.dataset.ringSlots)||12));
-      const countEl=root.querySelector('.ring-product-count'),maxEl=root.querySelector('.ring-product-max');
-      if(maxEl)maxEl.textContent=MAX;
-      const stage=new Konva.Stage({container:container,width:WIDTH,height:HEIGHT,draggable:true});
-      const bg=new Konva.Layer(),products=new Konva.Layer();stage.add(bg);stage.add(products);
-      let selected=new Array(MAX).fill(null),pending=0,zoom=1,metal='gold';
-      const mainSvg=root.querySelector('.ring-main-source svg'),sideSvg=root.querySelector('.ring-side-source svg');
-      const mainSlots=[{x:37.2,y:115.9},{x:279.1,y:115.9},{x:119.9,y:136.2},{x:207.8,y:136.2}];
-      const sideSlots=[50.1,118.3,186.5,254.7,322,391.4,458.7,527.1,595.6,663.8,731.9,800.2].map(function(x){return{x:x,y:107.4};});
-
-      const mainBox={x:295,y:95,scale:1.2},sideBox={x:78,y:475,scale:1};
-
-      const MIN=.5,MAX_Z=2.5,STEP=.1;
-      function updateCount(){const n=selected.filter(Boolean).length;if(countEl)countEl.textContent=n;}
-      function applyZoom(v){zoom=Math.max(MIN,Math.min(MAX_Z,v));stage.scale({x:zoom,y:zoom});stage.position({x:WIDTH*(1-zoom)/2,y:HEIGHT*(1-zoom)/2});const label=root.querySelector('.ring-zoom-level');if(label)label.textContent=Math.round(zoom*100)+'%';stage.batchDraw();}
-      stage.dragBoundFunc(function(p){if(zoom<=1)return{x:WIDTH*(1-zoom)/2,y:HEIGHT*(1-zoom)/2};const minX=WIDTH*(1-zoom),minY=HEIGHT*(1-zoom);return{x:Math.max(minX,Math.min(0,p.x)),y:Math.max(minY,Math.min(0,p.y))};});
-
-
-      function svgDataImage(svg, which) {
-        const occupiedSlots = [];
-
-        selected.forEach(function(item, index) {
-          if (item && (which === 'side' || index < 4)) {
-            occupiedSlots.push(index);
-          }
-        });
-
-        return svgToImage(
-          svg,
-          metal,
-          occupiedSlots,
-          which
-        ).then(function(image) {
-          const cfg = which === 'main' ? mainBox : sideBox;
-
-          const w = which === 'main' ? 314 : 843;
-          const h = which === 'main' ? 169 : 218;
-
-          bg.add(new Konva.Image({
-            image: image,
-            x: cfg.x,
-            y: cfg.y,
-            width: w * cfg.scale,
-            height: h * cfg.scale,
-            listening: false
-          }));
-        });
-      }
-      function redrawBase() {
-        bg.destroyChildren();
-
-        Promise.all([
-          svgDataImage(mainSvg, 'main'),
-          svgDataImage(sideSvg, 'side')
-        ]).then(function() {
-          bg.draw();
-        }).catch(function(err) {
-          console.error(err);
-          alert('Ring SVG could not be rendered. Please check the ring SVG snippets.');
-        });
-      }
-
-
-      function imageCenter(slotIndex,view){
-        if(view==='main'){
-          const p=mainSlots[slotIndex];return{x:mainBox.x+p.x*mainBox.scale,y:mainBox.y+p.y*mainBox.scale};
+          Promise.all([
+            svgDataImage(mainSvg, 'main'),
+            svgDataImage(sideSvg, 'side')
+          ]).then(function() {
+            bg.draw();
+          }).catch(function(err) {
+            console.error(err);
+            alert('Ring SVG could not be rendered. Please check the ring SVG snippets.');
+          });
         }
-        const p=sideSlots[slotIndex];return{x:sideBox.x+p.x*sideBox.scale,y:sideBox.y+p.y*sideBox.scale};
-      }
-      function addVisual(img,index,view,group){
-         const p=imageCenter(index,view),size=view==='main'?54:42;
-        const node=new Konva.Image({image:img,width:size,height:size,draggable:true,name:'ring-product-image'});
-        node.offset({x:size/2,y:size/2});node.position(p);node.setAttr('slotIndex',index);node.setAttr('view',view);node.setAttr('groupKey',group);
-        products.add(node);
-        node.on('click tap',function(){if(!node.isDragging())removeSelection(index);});
-        node.on('dragstart',function(){node.setAttr('oldSlot',node.getAttr('slotIndex'));node.moveToTop();});
-        node.on('dragend',function(){
-          const old=node.getAttr('oldSlot'),pnt=node.position();
-          const target=nearestRingSlot(pnt.x,pnt.y,node.getAttr('view'));
-          if(target.index<0||target.distance>65){repositionAll();return;}
-          if(target.index===old){repositionAll();return;}
-          const temp=selected[old];selected[old]=selected[target.index];selected[target.index]=temp;
-          repositionAll();
-        });
-        return node;
-      }
-      function nearestRingSlot(x,y,view){
-        const list=view==='main'?mainSlots.slice(0,4).map(function(p){return{x:mainBox.x+p.x*mainBox.scale,y:mainBox.y+p.y*mainBox.scale};}):sideSlots.map(function(p){return{x:sideBox.x+p.x,y:sideBox.y+p.y};});
-        let best=-1,distance=Infinity;list.forEach(function(p,i){const d=Math.hypot(x-p.x,y-p.y);if(d<distance){distance=d;best=i;}});
-        return{index:best,distance:distance};
-      }
 
-      function repositionAll() {
-        products.destroyChildren();
 
-        selected.forEach(function(item, index) {
-          if (!item) return;
-
-          addVisual(item.image, index, 'side', item.key);
-
-          if (index < 4) {
-            addVisual(item.image, index, 'main', item.key);
+        function imageCenter(slotIndex,view){
+          if(view==='main'){
+            const p=mainSlots[slotIndex];return{x:mainBox.x+p.x*mainBox.scale,y:mainBox.y+p.y*mainBox.scale};
           }
-        });
+          const p=sideSlots[slotIndex];return{x:sideBox.x+p.x*sideBox.scale,y:sideBox.y+p.y*sideBox.scale};
+        }
+        function addVisual(img,index,view,group){
+           const p=imageCenter(index,view),size=view==='main'?54:42;
+          const node=new Konva.Image({image:img,width:size,height:size,draggable:true,name:'ring-product-image'});
+          node.offset({x:size/2,y:size/2});node.position(p);node.setAttr('slotIndex',index);node.setAttr('view',view);node.setAttr('groupKey',group);
+          products.add(node);
+          node.on('click tap',function(){if(!node.isDragging())removeSelection(index);});
+          node.on('dragstart',function(){node.setAttr('oldSlot',node.getAttr('slotIndex'));node.moveToTop();});
+          node.on('dragend',function(){
+            const old=node.getAttr('oldSlot'),pnt=node.position();
+            const target=nearestRingSlot(pnt.x,pnt.y,node.getAttr('view'));
+            if(target.index<0||target.distance>65){repositionAll();return;}
+            if(target.index===old){repositionAll();return;}
+            const temp=selected[old];selected[old]=selected[target.index];selected[target.index]=temp;
+            repositionAll();
+          });
+          return node;
+        }
+        function nearestRingSlot(x,y,view){
+          const list=view==='main'?mainSlots.slice(0,4).map(function(p){return{x:mainBox.x+p.x*mainBox.scale,y:mainBox.y+p.y*mainBox.scale};}):sideSlots.map(function(p){return{x:sideBox.x+p.x,y:sideBox.y+p.y};});
+          let best=-1,distance=Infinity;list.forEach(function(p,i){const d=Math.hypot(x-p.x,y-p.y);if(d<distance){distance=d;best=i;}});
+          return{index:best,distance:distance};
+        }
 
-        redrawBase();
-
-        products.draw();
-        updateCount();
-      }
-
-      function removeSelection(index){selected[index]=null;repositionAll();}
-      function addProduct(url,title){
-        if(!url)return;
-        if(selected.filter(Boolean).length+pending>=MAX){alert('Maximum '+MAX+' ring products can be added.');return;}
-        pending++;const img=new Image();img.crossOrigin='anonymous';let finished=false;
-        function done(){if(!finished){finished=true;pending=Math.max(0,pending-1);}}
-        img.onload=function(){done();const index=selected.findIndex(function(v){return !v;});if(index<0)return;selected[index]={image:img,title:title,key:'ring-'+Date.now()+'-'+index};repositionAll();};
-        img.onerror=function(){done();alert('Unable to load ring product image.');};img.src=url;
-      }
-      root.querySelectorAll('.ring-product-card').forEach(function(card){
-        const url=card.dataset.productImage,title=card.dataset.productTitle,button=card.querySelector('.ring-add-product');
-        if(button)button.addEventListener('click',function(){addProduct(url,title);});
-        card.addEventListener('dragstart',function(e){e.dataTransfer.setData('application/x-ring-product',JSON.stringify({url:url,title:title}));e.dataTransfer.effectAllowed='copy';});
-      });
-      container.addEventListener('dragover',function(e){e.preventDefault();});
-      container.addEventListener('drop',function(e){e.preventDefault();const raw=e.dataTransfer.getData('application/x-ring-product');if(!raw)return;try{const p=JSON.parse(raw);addProduct(p.url,p.title);}catch(err){console.error(err);}});
-      root.querySelectorAll('.ring-metal-option').forEach(function(button){button.addEventListener('click',function(){metal=button.dataset.metal;root.querySelectorAll('.ring-metal-option').forEach(function(b){b.classList.toggle('is-active',b===button);});redrawBase();});});
-
-       const clear = root.querySelector('.ring-clear');
-      if (clear) {
-        clear.addEventListener('click', function() {
-          selected = new Array(MAX).fill(null);
-
+        function repositionAll() {
           products.destroyChildren();
-          products.draw();
+
+          selected.forEach(function(item, index) {
+            if (!item) return;
+
+            addVisual(item.image, index, 'side', item.key);
+
+            if (index < 4) {
+              addVisual(item.image, index, 'main', item.key);
+            }
+          });
 
           redrawBase();
+
+          products.draw();
           updateCount();
+        }
+
+        function removeSelection(index){selected[index]=null;repositionAll();}
+        function addProduct(url,title){
+          if(!url)return;
+          if(selected.filter(Boolean).length+pending>=MAX){alert('Maximum '+MAX+' ring products can be added.');return;}
+          pending++;const img=new Image();img.crossOrigin='anonymous';let finished=false;
+          function done(){if(!finished){finished=true;pending=Math.max(0,pending-1);}}
+          img.onload=function(){done();const index=selected.findIndex(function(v){return !v;});if(index<0)return;selected[index]={image:img,title:title,key:'ring-'+Date.now()+'-'+index};repositionAll();};
+          img.onerror=function(){done();alert('Unable to load ring product image.');};img.src=url;
+        }
+        root.querySelectorAll('.ring-product-card').forEach(function(card){
+          const url=card.dataset.productImage,title=card.dataset.productTitle,button=card.querySelector('.ring-add-product');
+          if(button)button.addEventListener('click',function(){addProduct(url,title);});
+          card.addEventListener('dragstart',function(e){e.dataTransfer.setData('application/x-ring-product',JSON.stringify({url:url,title:title}));e.dataTransfer.effectAllowed='copy';});
         });
+        container.addEventListener('dragover',function(e){e.preventDefault();});
+        container.addEventListener('drop',function(e){e.preventDefault();const raw=e.dataTransfer.getData('application/x-ring-product');if(!raw)return;try{const p=JSON.parse(raw);addProduct(p.url,p.title);}catch(err){console.error(err);}});
+        root.querySelectorAll('.ring-metal-option').forEach(function(button){button.addEventListener('click',function(){metal=button.dataset.metal;root.querySelectorAll('.ring-metal-option').forEach(function(b){b.classList.toggle('is-active',b===button);});redrawBase();});});
+
+         const clear = root.querySelector('.ring-clear');
+        if (clear) {
+          clear.addEventListener('click', function() {
+            selected = new Array(MAX).fill(null);
+
+            products.destroyChildren();
+            products.draw();
+
+            redrawBase();
+            updateCount();
+          });
+        }
+
+
+        const zin=root.querySelector('.ring-zoom-in'),zout=root.querySelector('.ring-zoom-out'),zr=root.querySelector('.ring-zoom-reset');
+        if(zin)zin.addEventListener('click',function(){applyZoom(zoom+STEP);});if(zout)zout.addEventListener('click',function(){applyZoom(zoom-STEP);});if(zr)zr.addEventListener('click',function(){applyZoom(1);});
+        const download=root.querySelector('.ring-download');if(download)download.addEventListener('click',function(){
+          if(!selected.some(Boolean)){alert('Please add products to your ring design.');return;}
+          const oldZoom=zoom,oldPos=stage.position();
+          try{stage.scale({x:1,y:1});stage.position({x:0,y:0});stage.draw();const url=stage.toDataURL({pixelRatio:2,mimeType:'image/png'});stage.scale({x:oldZoom,y:oldZoom});stage.position(oldPos);stage.draw();const a=document.createElement('a');a.href=url;a.download='ring-product-design.png';a.click();}
+          catch(err){console.error(err);stage.scale({x:oldZoom,y:oldZoom});stage.position(oldPos);alert('Unable to export ring design. Check image permissions.');}
+        });
+        redrawBase();applyZoom(1);updateCount();
       }
+    })();
+  </script>
 
-
-      const zin=root.querySelector('.ring-zoom-in'),zout=root.querySelector('.ring-zoom-out'),zr=root.querySelector('.ring-zoom-reset');
-      if(zin)zin.addEventListener('click',function(){applyZoom(zoom+STEP);});if(zout)zout.addEventListener('click',function(){applyZoom(zoom-STEP);});if(zr)zr.addEventListener('click',function(){applyZoom(1);});
-      const download=root.querySelector('.ring-download');if(download)download.addEventListener('click',function(){
-        if(!selected.some(Boolean)){alert('Please add products to your ring design.');return;}
-        const oldZoom=zoom,oldPos=stage.position();
-        try{stage.scale({x:1,y:1});stage.position({x:0,y:0});stage.draw();const url=stage.toDataURL({pixelRatio:2,mimeType:'image/png'});stage.scale({x:oldZoom,y:oldZoom});stage.position(oldPos);stage.draw();const a=document.createElement('a');a.href=url;a.download='ring-product-design.png';a.click();}
-        catch(err){console.error(err);stage.scale({x:oldZoom,y:oldZoom});stage.position(oldPos);alert('Unable to export ring design. Check image permissions.');}
-      });
-      redrawBase();applyZoom(1);updateCount();
-    }
-  })();
-</script>
-
-{% schema %}
-{
-  "name": "Circular Product Designer",
-  "settings": [
-    { "type": "text", "id": "heading", "label": "Heading", "default": "Create Your Design" },
-    {
-      "type": "textarea",
-      "id": "description",
-      "label": "Description",
-      "default": "Select products and arrange them on your chair or ring design."
-    },
-    { "type": "image_picker", "id": "base_image", "label": "Chair Base Image" },
-    { "type": "collection", "id": "collection", "label": "Chair Product Collection" },
-    {
-      "type": "range",
-      "id": "slot_count",
-      "label": "Chair Maximum Product Images",
-      "min": 4,
-      "max": 24,
-      "step": 1,
-      "default": 12
-    },
-    {
-      "type": "range",
-      "id": "circle_radius",
-      "label": "Chair Circular Position Radius",
-      "min": 0,
-      "max": 400,
-      "step": 4,
-      "default": 4
-    },
-    {
-      "type": "range",
-      "id": "item_size",
-      "label": "Chair Product Image Size",
-      "min": 30,
-      "max": 120,
-      "step": 5,
-      "default": 65
-    },
-    { "type": "collection", "id": "ring_collection", "label": "Ring Product Collection" },
-    {
-      "type": "range",
-      "id": "ring_slot_count",
-      "label": "Ring Maximum Product Images",
-      "min": 4,
-      "max": 12,
-      "step": 1,
-      "default": 12
-    },
-    { "type": "color", "id": "background_color", "label": "Section Background", "default": "#ffffff" }
-  ],
-  "presets": [{ "name": "Circular Product Designer" }]
-}
-{% endschema %} {% endcomment %}
-
-
+  {% schema %}
+  {
+    "name": "Circular Product Designer",
+    "settings": [
+      { "type": "text", "id": "heading", "label": "Heading", "default": "Create Your Design" },
+      {
+        "type": "textarea",
+        "id": "description",
+        "label": "Description",
+        "default": "Select products and arrange them on your chair or ring design."
+      },
+      { "type": "image_picker", "id": "base_image", "label": "Chair Base Image" },
+      { "type": "collection", "id": "collection", "label": "Chair Product Collection" },
+      {
+        "type": "range",
+        "id": "slot_count",
+        "label": "Chair Maximum Product Images",
+        "min": 4,
+        "max": 24,
+        "step": 1,
+        "default": 12
+      },
+      {
+        "type": "range",
+        "id": "circle_radius",
+        "label": "Chair Circular Position Radius",
+        "min": 0,
+        "max": 400,
+        "step": 4,
+        "default": 4
+      },
+      {
+        "type": "range",
+        "id": "item_size",
+        "label": "Chair Product Image Size",
+        "min": 30,
+        "max": 120,
+        "step": 5,
+        "default": 65
+      },
+      { "type": "collection", "id": "ring_collection", "label": "Ring Product Collection" },
+      {
+        "type": "range",
+        "id": "ring_slot_count",
+        "label": "Ring Maximum Product Images",
+        "min": 4,
+        "max": 12,
+        "step": 1,
+        "default": 12
+      },
+      { "type": "color", "id": "background_color", "label": "Section Background", "default": "#ffffff" }
+    ],
+    "presets": [{ "name": "Circular Product Designer" }]
+  }
+  {% endschema %}
+{% endcomment %}
 
 <div
   id="circular-customizer-{{ section.id }}"
@@ -895,69 +895,742 @@
 </div>
 
 <style>
-  #circular-customizer-{{ section.id }} { padding:50px 20px; background:{{ section.settings.background_color }}; }
-  #circular-customizer-{{ section.id }} * { box-sizing:border-box; }
-  #circular-customizer-{{ section.id }} .circular-customizer-heading { text-align:center; margin-bottom:28px; }
-  #circular-customizer-{{ section.id }} .circular-customizer-heading h2 { font-size:30px; margin:0 0 10px; }
-  #circular-customizer-{{ section.id }} .circular-customizer-heading p { margin:0; color:#777; }
-  #circular-customizer-{{ section.id }} .customizer-mode-tabs { display:flex; justify-content:center; gap:10px; margin:0 auto 25px; }
-  #circular-customizer-{{ section.id }} .customizer-mode-tab { min-width:130px; padding:12px 24px; border:1px solid #333; background:#fff; color:#333; cursor:pointer; }
-  #circular-customizer-{{ section.id }} .customizer-mode-tab.is-active { background:#333; color:#fff; }
-  #circular-customizer-{{ section.id }} .customizer-mode-panel[hidden] { display:none !important; }
-  #circular-customizer-{{ section.id }} .circular-customizer-layout { display:grid; grid-template-columns:300px minmax(0,1fr); gap:25px; max-width:1400px; margin:auto; align-items:start; }
-  #circular-customizer-{{ section.id }} .circular-product-panel,
-  #circular-customizer-{{ section.id }} .circular-editor-panel { background:#fff; padding:20px; border:1px solid #e5e5e5; border-radius:8px; min-width:0; }
-  #circular-customizer-{{ section.id }} .circular-product-panel h3,
-  #circular-customizer-{{ section.id }} .circular-editor-header h3 { margin:0 0 18px; font-size:19px; }
-  #circular-customizer-{{ section.id }} .circular-product-counter { display:flex; align-items:center; gap:5px; margin:-7px 0 15px; font-size:12px; color:#555; }
-  #circular-customizer-{{ section.id }} .circular-product-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
-  #circular-customizer-{{ section.id }} .circular-product-card { min-width:0; padding:8px; border:1px solid #e5e5e5; cursor:grab; border-radius:5px; text-align:center; }
-  #circular-customizer-{{ section.id }} .circular-product-card:hover { border-color:#555; }
-  #circular-customizer-{{ section.id }} .circular-product-image { aspect-ratio:1; background:#f7f7f7; overflow:hidden; }
-  #circular-customizer-{{ section.id }} .circular-product-image img { width:100%; height:100%; object-fit:contain; display:block; }
-  #circular-customizer-{{ section.id }} .circular-product-card p { font-size:12px; margin:9px 0; }
-  #circular-customizer-{{ section.id }} .circular-add-product { width:100%; padding:9px 5px; background:#333; color:#fff; border:0; font-size:11px; cursor:pointer; }
-  #circular-customizer-{{ section.id }} .circular-editor-header { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:15px; }
-  #circular-customizer-{{ section.id }} .circular-editor-header h3 { margin:0; }
-  #circular-customizer-{{ section.id }} .circular-editor-controls { display:flex; align-items:center; justify-content:flex-end; gap:8px; flex-wrap:wrap; }
-  #circular-customizer-{{ section.id }} .circular-zoom-controls { display:flex; align-items:center; gap:6px; }
-  #circular-customizer-{{ section.id }} .circular-zoom-controls button { min-width:34px; min-height:34px; padding:6px 10px; border:1px solid #ddd; background:#fff; color:#333; cursor:pointer; border-radius:4px; font-size:16px; line-height:1; }
-  #circular-customizer-{{ section.id }} .circular-zoom-controls .circular-zoom-reset { font-size:12px; min-width:auto; }
-  #circular-customizer-{{ section.id }} .circular-zoom-level { min-width:44px; text-align:center; font-size:12px; color:#555; font-variant-numeric:tabular-nums; }
-  #circular-customizer-{{ section.id }} .circular-clear,
-  #circular-customizer-{{ section.id }} .ring-clear { padding:9px 15px; background:#777; color:#fff; border:0; cursor:pointer; }
-  #circular-customizer-{{ section.id }} .circular-canvas-wrapper { cursor:grab; touch-action:none; width:100%; max-width:760px; aspect-ratio:1; margin:auto; overflow:hidden; background:#f5f2ed; border:1px dashed #ccc; }
-  #circular-customizer-{{ section.id }} .circular-canvas,
-  #circular-customizer-{{ section.id }} .ring-canvas { width:100%; height:100%; }
-  #circular-customizer-{{ section.id }} .circular-canvas canvas,
-  #circular-customizer-{{ section.id }} .ring-canvas canvas { display:block; width:100% !important; height:100% !important; }
-  #circular-customizer-{{ section.id }} .ring-canvas-wrapper { width:100%; max-width:1000px; aspect-ratio:1000 / 760; margin:auto; overflow:hidden; background:#fff; border:1px dashed #ccc; cursor:grab; touch-action:none; }
-  #circular-customizer-{{ section.id }} .circular-editor-info { text-align:center; padding-top:18px; }
-  #circular-customizer-{{ section.id }} .circular-editor-info p { color:#777; font-size:13px; margin:0 0 10px; }
-  #circular-customizer-{{ section.id }} .circular-download,
-  #circular-customizer-{{ section.id }} .ring-download { padding:13px 25px; background:#333; color:#fff; border:0; cursor:pointer; }
-  #circular-customizer-{{ section.id }} .circular-angle-label { font-size:12px; color:#555; }
-  #circular-customizer-{{ section.id }} .circular-angle-option,
-  #circular-customizer-{{ section.id }} .ring-metal-option { padding:8px 12px; border:1px solid #ddd; background:#fff; color:#333; cursor:pointer; border-radius:4px; font-size:12px; }
-  #circular-customizer-{{ section.id }} .circular-angle-option.is-active,
-  #circular-customizer-{{ section.id }} .ring-metal-option.is-active { background:#333; color:#fff; border-color:#333; }
-  #circular-customizer-{{ section.id }} .ring-metal-controls { display:flex; gap:5px; }
-  #circular-customizer-{{ section.id }} .ring-svg-source { display:none !important; }
-  @media(max-width:850px) {
-    #circular-customizer-{{ section.id }} .circular-customizer-layout { grid-template-columns:1fr; }
-    #circular-customizer-{{ section.id }} .circular-product-panel { order:1; }
-    #circular-customizer-{{ section.id }} .circular-editor-panel { order:2; }
+  #circular-customizer-{{ section.id }} {
+    --customizer-bg: {{ section.settings.background_color }};
+    --customizer-primary: #333333;
+    --customizer-secondary: #777777;
+    --customizer-border: #e7e7e7;
+    --customizer-light: #f7f7f7;
+    --customizer-radius: 8px;
+
+    width: 100%;
+    padding: 60px 24px;
+    background: var(--customizer-bg);
+    overflow: hidden;
   }
-  @media(max-width:550px) {
-    #circular-customizer-{{ section.id }} { padding:30px 12px; }
-    #circular-customizer-{{ section.id }} .circular-customizer-heading h2 { font-size:23px; }
-    #circular-customizer-{{ section.id }} .circular-editor-panel,
-    #circular-customizer-{{ section.id }} .circular-product-panel { padding:12px; }
-    #circular-customizer-{{ section.id }} .customizer-mode-tab { min-width:110px; }
-    #circular-customizer-{{ section.id }} .ring-editor-controls { justify-content:flex-start; }
+
+  #circular-customizer-{{ section.id }} *,
+  #circular-customizer-{{ section.id }} *::before,
+  #circular-customizer-{{ section.id }} *::after {
+    box-sizing: border-box;
+  }
+
+  /* ================================
+     MAIN HEADING
+  ================================ */
+
+  #circular-customizer-{{ section.id }} .circular-customizer-heading {
+    max-width: 750px;
+    margin: 0 auto 35px;
+    text-align: center;
+  }
+
+  #circular-customizer-{{ section.id }} .circular-customizer-heading h2 {
+    margin: 0 0 12px;
+    font-size: clamp(25px, 3vw, 36px);
+    line-height: 1.2;
+    font-weight: 600;
+    color: #222;
+  }
+
+  #circular-customizer-{{ section.id }} .circular-customizer-heading p {
+    margin: 0;
+    color: #777;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* ================================
+     CHAIR / RING TABS
+  ================================ */
+
+  #circular-customizer-{{ section.id }} .customizer-mode-tabs {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin: 0 auto 35px;
+  }
+
+  #circular-customizer-{{ section.id }} .customizer-mode-tab {
+    min-width: 145px;
+    padding: 13px 25px;
+    border: 1px solid #333;
+    border-radius: 5px;
+    background: #fff;
+    color: #333;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.25s ease;
+  }
+
+  #circular-customizer-{{ section.id }} .customizer-mode-tab:hover,
+  #circular-customizer-{{ section.id }} .customizer-mode-tab.is-active {
+    background: #333;
+    color: #fff;
+  }
+
+  /* ================================
+     MODE PANELS
+  ================================ */
+
+  #circular-customizer-{{ section.id }} .customizer-mode-panel {
+    width: 100%;
+  }
+
+  #circular-customizer-{{ section.id }} .customizer-mode-panel[hidden] {
+    display: none !important;
+  }
+
+  /* ================================
+     MAIN LAYOUT
+  ================================ */
+
+  #circular-customizer-{{ section.id }} .circular-customizer-layout {
+    display: grid;
+    grid-template-columns: minmax(260px, 310px) minmax(0, 1fr);
+    gap: 25px;
+    width: 100%;
+    max-width: 1500px;
+    margin: 0 auto;
+    align-items: start;
+  }
+
+  /* ================================
+     PRODUCT PANEL
+  ================================ */
+
+  #circular-customizer-{{ section.id }} .circular-product-panel {
+    width: 100%;
+    min-width: 0;
+    padding: 22px;
+    background: #fff;
+    border: 1px solid var(--customizer-border);
+    border-radius: var(--customizer-radius);
+  }
+
+  #circular-customizer-{{ section.id }} .circular-product-panel h3 {
+    margin: 0 0 18px;
+    color: #222;
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  /* Product Counter */
+
+  #circular-customizer-{{ section.id }} .circular-product-counter {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin: 0 0 18px;
+    color: #666;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  #circular-customizer-{{ section.id }} .circular-product-count,
+  #circular-customizer-{{ section.id }} .ring-product-count {
+    color: #222;
+    font-weight: 700;
+  }
+
+  #circular-customizer-{{ section.id }} .circular-product-max,
+  #circular-customizer-{{ section.id }} .ring-product-max {
+    color: #222;
+    font-weight: 600;
+  }
+
+  /* Product Grid */
+
+  #circular-customizer-{{ section.id }} .circular-product-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    width: 100%;
+  }
+
+  /* Product Card */
+
+  #circular-customizer-{{ section.id }} .circular-product-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 9px;
+    background: #fff;
+    border: 1px solid var(--customizer-border);
+    border-radius: 6px;
+    text-align: center;
+    cursor: grab;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  #circular-customizer-{{ section.id }} .circular-product-card:hover {
+    border-color: #999;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+  }
+
+  #circular-customizer-{{ section.id }} .circular-product-card:active {
+    cursor: grabbing;
+  }
+
+  /* Product Image */
+
+  #circular-customizer-{{ section.id }} .circular-product-image {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    background: #f7f7f7;
+    border-radius: 4px;
+  }
+
+  #circular-customizer-{{ section.id }} .circular-product-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transition: transform 0.3s ease;
+  }
+
+  #circular-customizer-{{ section.id }} .circular-product-card:hover .circular-product-image img {
+    transform: scale(1.04);
+  }
+
+  /* Product Title */
+
+  #circular-customizer-{{ section.id }} .circular-product-card p {
+    display: -webkit-box;
+    min-height: 34px;
+    margin: 10px 0;
+    overflow: hidden;
+    color: #333;
+    font-size: 12px;
+    line-height: 1.4;
+    font-weight: 500;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  /* Add Product Button */
+
+  #circular-customizer-{{ section.id }} .circular-add-product {
+    width: 100%;
+    min-height: 36px;
+    margin-top: auto;
+    padding: 9px 5px;
+    border: 1px solid #333;
+    border-radius: 4px;
+    background: #333;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.25s ease;
+  }
+
+  #circular-customizer-{{ section.id }} .circular-add-product:hover {
+    background: #fff;
+    color: #333;
+  }
+
+  /* ================================
+     EDITOR PANEL
+  ================================ */
+
+  #circular-customizer-{{ section.id }} .circular-editor-panel {
+    width: 100%;
+    min-width: 0;
+    padding: 22px;
+    background: #fff;
+    border: 1px solid var(--customizer-border);
+    border-radius: var(--customizer-radius);
+  }
+
+  #circular-customizer-{{ section.id }} .circular-editor-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 20px;
+  }
+
+  #circular-customizer-{{ section.id }} .circular-editor-header h3 {
+    margin: 0;
+    color: #222;
+    font-size: 20px;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+
+  /* Editor Controls */
+
+  #circular-customizer-{{ section.id }} .circular-editor-controls {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  #circular-customizer-{{ section.id }} .circular-angle-label {
+    color: #555;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  /* Angle and Metal Buttons */
+
+  #circular-customizer-{{ section.id }} .circular-angle-option,
+  #circular-customizer-{{ section.id }} .ring-metal-option {
+    min-height: 34px;
+    padding: 8px 13px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background: #fff;
+    color: #333;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  #circular-customizer-{{ section.id }} .circular-angle-option:hover,
+  #circular-customizer-{{ section.id }} .ring-metal-option:hover {
+    border-color: #333;
+  }
+
+  #circular-customizer-{{ section.id }} .circular-angle-option.is-active,
+  #circular-customizer-{{ section.id }} .ring-metal-option.is-active {
+    border-color: #333;
+    background: #333;
+    color: #fff;
+  }
+
+  /* Ring Metal Controls */
+
+  #circular-customizer-{{ section.id }} .ring-metal-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* ================================
+     ZOOM CONTROLS
+  ================================ */
+
+  #circular-customizer-{{ section.id }} .circular-zoom-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  #circular-customizer-{{ section.id }} .circular-zoom-controls button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 35px;
+    min-height: 35px;
+    padding: 6px 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background: #fff;
+    color: #333;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  #circular-customizer-{{ section.id }} .circular-zoom-controls button:hover {
+    border-color: #333;
+    background: #333;
+    color: #fff;
+  }
+
+  #circular-customizer-{{ section.id }} .circular-zoom-controls .circular-zoom-reset {
+    min-width: auto;
+    font-size: 11px;
+  }
+
+  #circular-customizer-{{ section.id }} .circular-zoom-level {
+    min-width: 45px;
+    color: #555;
+    font-size: 12px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ================================
+     RESET BUTTONS
+  ================================ */
+
+  #circular-customizer-{{ section.id }} .circular-clear,
+  #circular-customizer-{{ section.id }} .ring-clear {
+    min-height: 35px;
+    padding: 9px 15px;
+    border: 1px solid #777;
+    border-radius: 4px;
+    background: #777;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  #circular-customizer-{{ section.id }} .circular-clear:hover,
+  #circular-customizer-{{ section.id }} .ring-clear:hover {
+    border-color: #333;
+    background: #333;
+  }
+
+  /* ================================
+     CHAIR CANVAS
+  ================================ */
+
+  #circular-customizer-{{ section.id }} .circular-canvas-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 760px;
+    aspect-ratio: 1 / 1;
+    margin: 0 auto;
+    overflow: hidden;
+    border: 1px solid #e5e1da;
+    border-radius: 5px;
+    background: #f5f2ed;
+    cursor: grab;
+    touch-action: none;
+  }
+
+  #circular-customizer-{{ section.id }} .circular-canvas-wrapper:active {
+    cursor: grabbing;
+  }
+
+  #circular-customizer-{{ section.id }} .circular-canvas {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  /* ================================
+     RING CANVAS
+  ================================ */
+
+  #circular-customizer-{{ section.id }} .ring-canvas-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 1000px;
+    aspect-ratio: 1000 / 760;
+    margin: 0 auto;
+    overflow: hidden;
+    border: 1px solid #e5e1da;
+    border-radius: 5px;
+    background: #fff;
+    cursor: grab;
+    touch-action: none;
+  }
+
+  #circular-customizer-{{ section.id }} .ring-canvas-wrapper:active {
+    cursor: grabbing;
+  }
+
+  #circular-customizer-{{ section.id }} .ring-canvas {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  /* Konva Canvas */
+
+  #circular-customizer-{{ section.id }} .circular-canvas canvas,
+  #circular-customizer-{{ section.id }} .ring-canvas canvas {
+    display: block;
+    max-width: 100%;
+  }
+
+  /* ================================
+     EDITOR INFORMATION
+  ================================ */
+
+  #circular-customizer-{{ section.id }} .circular-editor-info {
+    padding-top: 20px;
+    text-align: center;
+  }
+
+  #circular-customizer-{{ section.id }} .circular-editor-info p {
+    max-width: 650px;
+    margin: 0 auto 15px;
+    color: #777;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  /* Download Buttons */
+
+  #circular-customizer-{{ section.id }} .circular-download,
+  #circular-customizer-{{ section.id }} .ring-download {
+    min-height: 45px;
+    padding: 12px 28px;
+    border: 1px solid #333;
+    border-radius: 4px;
+    background: #333;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.25s ease;
+  }
+
+  #circular-customizer-{{ section.id }} .circular-download:hover,
+  #circular-customizer-{{ section.id }} .ring-download:hover {
+    background: #fff;
+    color: #333;
+  }
+
+  /* Hide SVG Source */
+
+  #circular-customizer-{{ section.id }} .ring-svg-source {
+    display: none !important;
+  }
+
+  /* ================================
+     TABLET RESPONSIVE
+  ================================ */
+
+  @media screen and (max-width: 1100px) {
+    #circular-customizer-{{ section.id }} {
+      padding: 45px 20px;
+    }
+
+    #circular-customizer-{{ section.id }} .circular-customizer-layout {
+      grid-template-columns: minmax(230px, 270px) minmax(0, 1fr);
+      gap: 18px;
+    }
+
+    #circular-customizer-{{ section.id }} .circular-product-panel,
+    #circular-customizer-{{ section.id }} .circular-editor-panel {
+      padding: 17px;
+    }
+
+    #circular-customizer-{{ section.id }} .circular-editor-header {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    #circular-customizer-{{ section.id }} .circular-editor-controls {
+      justify-content: flex-start;
+    }
+  }
+
+  /* ================================
+     TABLET / SMALL LAPTOP
+  ================================ */
+
+  @media screen and (max-width: 850px) {
+    #circular-customizer-{{ section.id }} .circular-customizer-layout {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    #circular-customizer-{{ section.id }} .circular-product-panel {
+      order: 1;
+    }
+
+    #circular-customizer-{{ section.id }} .circular-editor-panel {
+      order: 2;
+    }
+
+    #circular-customizer-{{ section.id }} .circular-product-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    #circular-customizer-{{ section.id }} .circular-editor-header {
+      flex-direction: row;
+      align-items: center;
+    }
+
+    #circular-customizer-{{ section.id }} .circular-editor-controls {
+      justify-content: flex-end;
+    }
+
+    #circular-customizer-{{ section.id }} .circular-canvas-wrapper {
+      max-width: 680px;
+    }
+  }
+
+  /* ================================
+     MOBILE
+  ================================ */
+
+  @media screen and (max-width: 600px) {
+    #circular-customizer-{{ section.id }} {
+      padding: 35px 14px;
+    }
+
+    #circular-customizer-{{ section.id }} .circular-customizer-heading {
+      margin-bottom: 25px;
+    }
+
+    #circular-customizer-{{ section.id }} .circular-customizer-heading h2 {
+      font-size: 25px;
+    }
+
+    #circular-customizer-{{ section.id }} .circular-customizer-heading p {
+      font-size: 13px;
+    }
+
+    #circular-customizer-{{ section.id }} .customizer-mode-tabs {
+      margin-bottom: 22px;
+    }
+
+    #circular-customizer-{{ section.id }} .customizer-mode-tab {
+      flex: 1;
+      min-width: 0;
+      max-width: 160px;
+      padding: 11px 15px;
+      font-size: 13px;
+    }
+
+    #circular-customizer-{{ section.id }} .circular-product-panel,
+    #circular-customizer-{{ section.id }} .circular-editor-panel {
+      padding: 14px;
+      border-radius: 6px;
+    }
+
+    #circular-customizer-{{ section.id }} .circular-product-panel h3,
+    #circular-customizer-{{ section.id }} .circular-editor-header h3 {
+      font-size: 17px;
+    }
+
+    #circular-customizer-{{ section.id }} .circular-product-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    #circular-customizer-{{ section.id }} .circular-product-card {
+      padding: 7px;
+    }
+
+    #circular-customizer-{{ section.id }} .circular-product-card p {
+      font-size: 11px;
+    }
+
+    #circular-customizer-{{ section.id }} .circular-editor-header {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 13px;
+      margin-bottom: 15px;
+    }
+
+    #circular-customizer-{{ section.id }} .circular-editor-controls {
+      width: 100%;
+      justify-content: flex-start;
+      gap: 7px;
+    }
+
+    #circular-customizer-{{ section.id }} .circular-angle-label {
+      width: 100%;
+    }
+
+    #circular-customizer-{{ section.id }} .circular-angle-option,
+    #circular-customizer-{{ section.id }} .ring-metal-option {
+      padding: 8px 10px;
+      font-size: 11px;
+    }
+
+    #circular-customizer-{{ section.id }} .circular-zoom-controls {
+      gap: 4px;
+    }
+
+    #circular-customizer-{{ section.id }} .circular-zoom-controls button {
+      min-width: 32px;
+      min-height: 32px;
+      padding: 5px 8px;
+    }
+
+    #circular-customizer-{{ section.id }} .circular-zoom-controls .circular-zoom-reset {
+      font-size: 10px;
+    }
+
+    #circular-customizer-{{ section.id }} .circular-zoom-level {
+      min-width: 39px;
+      font-size: 11px;
+    }
+
+    #circular-customizer-{{ section.id }} .circular-clear,
+    #circular-customizer-{{ section.id }} .ring-clear {
+      min-height: 33px;
+      padding: 8px 11px;
+      font-size: 11px;
+    }
+
+    #circular-customizer-{{ section.id }} .circular-canvas-wrapper {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+    }
+
+    #circular-customizer-{{ section.id }} .ring-canvas-wrapper {
+      width: 100%;
+      aspect-ratio: 1000 / 760;
+    }
+
+    #circular-customizer-{{ section.id }} .circular-editor-info {
+      padding-top: 15px;
+    }
+
+    #circular-customizer-{{ section.id }} .circular-editor-info p {
+      font-size: 12px;
+    }
+
+    #circular-customizer-{{ section.id }} .circular-download,
+    #circular-customizer-{{ section.id }} .ring-download {
+      width: 100%;
+      min-height: 43px;
+      padding: 11px 15px;
+      font-size: 12px;
+    }
+  }
+
+  /* ================================
+     SMALL MOBILE
+  ================================ */
+
+  @media screen and (max-width: 380px) {
+    #circular-customizer-{{ section.id }} {
+      padding: 28px 10px;
+    }
+
+    #circular-customizer-{{ section.id }} .circular-product-panel,
+    #circular-customizer-{{ section.id }} .circular-editor-panel {
+      padding: 11px;
+    }
+
+    #circular-customizer-{{ section.id }} .circular-editor-controls {
+      gap: 5px;
+    }
+
+    #circular-customizer-{{ section.id }} .circular-angle-option,
+    #circular-customizer-{{ section.id }} .ring-metal-option {
+      padding: 7px 8px;
+      font-size: 10px;
+    }
+
+    #circular-customizer-{{ section.id }} .circular-zoom-controls button {
+      min-width: 29px;
+      min-height: 30px;
+      padding: 5px 6px;
+    }
+
+    #circular-customizer-{{ section.id }} .circular-zoom-controls .circular-zoom-reset {
+      padding: 5px 7px;
+    }
   }
 </style>
-
 <script>
   (function () {
     const root = document.getElementById('circular-customizer-{{ section.id }}');
@@ -975,7 +1648,9 @@
     function encodeUrlState(value) {
       const bytes = new TextEncoder().encode(JSON.stringify(value));
       let binary = '';
-      bytes.forEach(function(byte) { binary += String.fromCharCode(byte); });
+      bytes.forEach(function (byte) {
+        binary += String.fromCharCode(byte);
+      });
       return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
     }
 
@@ -983,9 +1658,11 @@
       if (!value) return {};
       try {
         const base64 = value.replace(/-/g, '+').replace(/_/g, '/');
-        const padded = base64 + '='.repeat((4 - base64.length % 4) % 4);
+        const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
         const binary = atob(padded);
-        const bytes = Uint8Array.from(binary, function(char) { return char.charCodeAt(0); });
+        const bytes = Uint8Array.from(binary, function (char) {
+          return char.charCodeAt(0);
+        });
         const parsed = JSON.parse(new TextDecoder().decode(bytes));
         return parsed && typeof parsed === 'object' ? parsed : {};
       } catch (error) {
@@ -1006,19 +1683,19 @@
 
     function validSavedItems(items, max) {
       if (!Array.isArray(items)) return [];
-      return items.slice(0, max).map(function(item) {
+      return items.slice(0, max).map(function (item) {
         if (!item || typeof item.url !== 'string' || !item.url) return null;
         return { url: item.url, title: String(item.title || '') };
       });
     }
 
     function loadKonva() {
-      return new Promise(function(resolve, reject) {
+      return new Promise(function (resolve, reject) {
         if (window.Konva) return resolve();
         let script = document.querySelector('script[data-konva-library]');
         if (script) {
-          script.addEventListener('load', resolve, { once:true });
-          script.addEventListener('error', reject, { once:true });
+          script.addEventListener('load', resolve, { once: true });
+          script.addEventListener('error', reject, { once: true });
           return;
         }
         script = document.createElement('script');
@@ -1031,90 +1708,86 @@
     }
 
     function svgToImage(svgElement, metal, occupiedSlots, view) {
-        return new Promise(function(resolve, reject) {
-          if (!svgElement) {
-            return reject(new Error('Ring SVG snippet is missing.'));
-          }
+      return new Promise(function (resolve, reject) {
+        if (!svgElement) {
+          return reject(new Error('Ring SVG snippet is missing.'));
+        }
 
-          const clone = svgElement.cloneNode(true);
+        const clone = svgElement.cloneNode(true);
 
-          clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+        clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
 
-          const style = document.createElementNS(
-            'http://www.w3.org/2000/svg',
-            'style'
-          );
+        const style = document.createElementNS('http://www.w3.org/2000/svg', 'style');
 
-          style.textContent = metal === 'silver'
+        style.textContent =
+          metal === 'silver'
             ? '.gold_path,.gold_defs{display:none!important}.silver_path,.silver_defs{display:initial!important}'
             : '.silver_path,.silver_defs{display:none!important}.gold_path,.gold_defs{display:initial!important}';
 
-          clone.insertBefore(style, clone.firstChild);
+        clone.insertBefore(style, clone.firstChild);
 
-          // Hide white circles for slots containing products
-          occupiedSlots.forEach(function(index) {
-            let slotElement = null;
+        // Hide white circles for slots containing products
+        occupiedSlots.forEach(function (index) {
+          let slotElement = null;
 
-            if (view === 'main') {
-              const mainSlotIds = [5, 8, 6, 7];
-              slotElement = clone.querySelector(
-                '#main-slot-' + mainSlotIds[index]
-              );
-            } else {
-              slotElement = clone.querySelector(
-                '#slot-' + (index + 1)
-              );
+          if (view === 'main') {
+            const mainSlotIds = [5, 8, 6, 7];
+            slotElement = clone.querySelector('#main-slot-' + mainSlotIds[index]);
+          } else {
+            slotElement = clone.querySelector('#slot-' + (index + 1));
+          }
+
+          if (slotElement) {
+            const whiteCircle = slotElement.querySelector('.center-zoom-dot');
+
+            if (whiteCircle) {
+              whiteCircle.style.display = 'none';
             }
-
-            if (slotElement) {
-              const whiteCircle = slotElement.querySelector('.center-zoom-dot');
-
-              if (whiteCircle) {
-                whiteCircle.style.display = 'none';
-              }
-            }
-          });
-
-          const markup = new XMLSerializer().serializeToString(clone);
-
-          const blob = new Blob([markup], {
-            type: 'image/svg+xml;charset=utf-8'
-          });
-
-          const objectUrl = URL.createObjectURL(blob);
-          const image = new Image();
-
-          image.onload = function() {
-            URL.revokeObjectURL(objectUrl);
-            resolve(image);
-          };
-
-          image.onerror = function() {
-            URL.revokeObjectURL(objectUrl);
-            reject(new Error('Unable to render ring SVG.'));
-          };
-
-          image.src = objectUrl;
+          }
         });
+
+        const markup = new XMLSerializer().serializeToString(clone);
+
+        const blob = new Blob([markup], {
+          type: 'image/svg+xml;charset=utf-8',
+        });
+
+        const objectUrl = URL.createObjectURL(blob);
+        const image = new Image();
+
+        image.onload = function () {
+          URL.revokeObjectURL(objectUrl);
+          resolve(image);
+        };
+
+        image.onerror = function () {
+          URL.revokeObjectURL(objectUrl);
+          reject(new Error('Unable to render ring SVG.'));
+        };
+
+        image.src = objectUrl;
+      });
     }
 
-    loadKonva().then(function() {
-      initChairDesigner();
-      initRingDesigner();
-      initModeTabs();
-    }).catch(function(error) {
-      console.error('Konva loading error:', error);
-      alert('Customizer could not be loaded. Please refresh the page.');
-    });
+    loadKonva()
+      .then(function () {
+        initChairDesigner();
+        initRingDesigner();
+        initModeTabs();
+      })
+      .catch(function (error) {
+        console.error('Konva loading error:', error);
+        alert('Customizer could not be loaded. Please refresh the page.');
+      });
 
     function setActiveMode(mode) {
       const safeMode = mode === 'ring' ? 'ring' : 'chair';
-      root.querySelectorAll('.customizer-mode-tab').forEach(function(tab) {
+      root.querySelectorAll('.customizer-mode-tab').forEach(function (tab) {
         const active = tab.dataset.mode === safeMode;
         tab.classList.toggle('is-active', active);
         tab.setAttribute('aria-selected', active ? 'true' : 'false');
       });
-      root.querySelectorAll('.customizer-mode-panel').forEach(function(panel) {
+      root.querySelectorAll('.customizer-mode-panel').forEach(function (panel) {
         const active = panel.dataset.modePanel === safeMode;
         panel.hidden = !active;
         panel.classList.toggle('is-active', active);
@@ -1124,8 +1797,8 @@
     }
 
     function initModeTabs() {
-      root.querySelectorAll('.customizer-mode-tab').forEach(function(tab) {
-        tab.addEventListener('click', function() {
+      root.querySelectorAll('.customizer-mode-tab').forEach(function (tab) {
+        tab.addEventListener('click', function () {
           setActiveMode(tab.dataset.mode);
         });
       });
@@ -1136,7 +1809,8 @@
     function initChairDesigner() {
       const container = root.querySelector('.circular-canvas');
       if (!container) return;
-      const SIZE = 800, CENTER = 400;
+      const SIZE = 800,
+        CENTER = 400;
       const radius = ((SIZE * Number(root.dataset.radius)) / 100) * 0.45;
       const itemSize = Number(root.dataset.itemSize) * 1.25;
       const slotCount = Math.max(0, Math.floor(Number(root.dataset.slots)));
@@ -1148,17 +1822,22 @@
       const angleButtons = root.querySelectorAll('.circular-angle-option');
       let activeAngleButton = root.querySelector('.circular-angle-option.is-active');
       let maxAngle = Number(pageState.chairAngle) || (activeAngleButton ? Number(activeAngleButton.dataset.angle) : 60);
-      angleButtons.forEach(function(button) {
+      angleButtons.forEach(function (button) {
         const active = Number(button.dataset.angle) === maxAngle;
         button.classList.toggle('is-active', active);
         button.setAttribute('aria-pressed', active ? 'true' : 'false');
       });
-      let pending = 0, zoom = 1;
-      const stage = new Konva.Stage({ container:container, width:SIZE, height:SIZE, draggable:true });
-      const bgLayer = new Konva.Layer(), productLayer = new Konva.Layer();
-      stage.add(bgLayer); stage.add(productLayer);
+      let pending = 0,
+        zoom = 1;
+      const stage = new Konva.Stage({ container: container, width: SIZE, height: SIZE, draggable: true });
+      const bgLayer = new Konva.Layer(),
+        productLayer = new Konva.Layer();
+      stage.add(bgLayer);
+      stage.add(productLayer);
       let slots = new Array(slotCount).fill(null);
-      const MIN_ZOOM=.5, MAX_ZOOM=2.5, STEP=.1;
+      const MIN_ZOOM = 0.5,
+        MAX_ZOOM = 2.5,
+        STEP = 0.1;
 
       function updateCount() {
         const count = slots.filter(Boolean).length;
@@ -1167,85 +1846,124 @@
       }
       function saveChairState() {
         updateUrlState({
-          chair: slots.map(function(node) {
+          chair: slots.map(function (node) {
             return node ? { url: node.image().src, title: node.getAttr('title') || '' } : null;
           }),
           chairAngle: maxAngle,
           chairZoom: zoom,
-          chairPosition: stage.position()
+          chairPosition: stage.position(),
         });
       }
       function applyZoom(value) {
         zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, value));
-        stage.scale({x:zoom,y:zoom});
-        stage.position({x:CENTER*(1-zoom),y:CENTER*(1-zoom)});
+        stage.scale({ x: zoom, y: zoom });
+        stage.position({ x: CENTER * (1 - zoom), y: CENTER * (1 - zoom) });
         const label = root.querySelector('.circular-zoom-level');
-        if (label) label.textContent = Math.round(zoom*100)+'%';
+        if (label) label.textContent = Math.round(zoom * 100) + '%';
         stage.batchDraw();
         saveChairState();
       }
-      stage.dragBoundFunc(function(pos) {
-        if (zoom <= 1) return {x:CENTER*(1-zoom),y:CENTER*(1-zoom)};
-        const min = SIZE*(1-zoom);
-        return {x:Math.max(min,Math.min(0,pos.x)),y:Math.max(min,Math.min(0,pos.y))};
+      stage.dragBoundFunc(function (pos) {
+        if (zoom <= 1) return { x: CENTER * (1 - zoom), y: CENTER * (1 - zoom) };
+        const min = SIZE * (1 - zoom);
+        return { x: Math.max(min, Math.min(0, pos.x)), y: Math.max(min, Math.min(0, pos.y)) };
       });
       stage.on('dragend', saveChairState);
       function addBase(url) {
         if (!url) return;
-        const img = new Image(); img.crossOrigin='anonymous';
-        img.onload=function() {
-          const scale=Math.min(SIZE/img.width,SIZE/img.height);
-          bgLayer.add(new Konva.Image({image:img,x:CENTER-img.width*scale/2,y:CENTER-img.height*scale/2,width:img.width*scale,height:img.height*scale,listening:false}));
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = function () {
+          const scale = Math.min(SIZE / img.width, SIZE / img.height);
+          bgLayer.add(
+            new Konva.Image({
+              image: img,
+              x: CENTER - (img.width * scale) / 2,
+              y: CENTER - (img.height * scale) / 2,
+              width: img.width * scale,
+              height: img.height * scale,
+              listening: false,
+            })
+          );
           bgLayer.draw();
         };
-        img.src=url;
+        img.src = url;
       }
       addBase(root.dataset.baseImage);
       function slotAngle(i) {
-        const pairs=Math.ceil((slotCount-1)/2);
-        if (i===0 || !pairs) return 0;
-        return Math.ceil(i/2)*(maxAngle/pairs)*(i%2===1?1:-1);
+        const pairs = Math.ceil((slotCount - 1) / 2);
+        if (i === 0 || !pairs) return 0;
+        return Math.ceil(i / 2) * (maxAngle / pairs) * (i % 2 === 1 ? 1 : -1);
       }
       function slotPosition(i) {
-        const rad=slotAngle(i)*Math.PI/180;
-        return {x:CENTER+radius*Math.sin(rad),y:CENTER+radius*Math.cos(rad)};
+        const rad = (slotAngle(i) * Math.PI) / 180;
+        return { x: CENTER + radius * Math.sin(rad), y: CENTER + radius * Math.cos(rad) };
       }
-      function nearest(x,y) {
-        let index=-1, distance=Infinity;
-        for(let i=0;i<slotCount;i++) {
-          const p=slotPosition(i), d=Math.hypot(x-p.x,y-p.y);
-          if(d<distance){distance=d;index=i;}
+      function nearest(x, y) {
+        let index = -1,
+          distance = Infinity;
+        for (let i = 0; i < slotCount; i++) {
+          const p = slotPosition(i),
+            d = Math.hypot(x - p.x, y - p.y);
+          if (d < distance) {
+            distance = d;
+            index = i;
+          }
         }
-        return {index:index,distance:distance};
+        return { index: index, distance: distance };
       }
-      function position(node,index) {
-        const p=slotPosition(index);
-        node.offset({x:node.width()/2,y:node.height()/2});
+      function position(node, index) {
+        const p = slotPosition(index);
+        node.offset({ x: node.width() / 2, y: node.height() / 2 });
         node.position(p);
         node.rotation(-slotAngle(index));
       }
       function removeNode(node) {
-        const i=node.getAttr('slotIndex');
-        if(slots[i]===node) slots[i]=null;
-        node.destroy(); updateCount(); productLayer.batchDraw(); saveChairState();
+        const i = node.getAttr('slotIndex');
+        if (slots[i] === node) slots[i] = null;
+        node.destroy();
+        updateCount();
+        productLayer.batchDraw();
+        saveChairState();
       }
       function enableDrag(node) {
-        node.on('dragstart',function(){node.setAttr('previousSlot',node.getAttr('slotIndex'));node.moveToTop();});
-        node.on('dragend',function(){
-          const old=node.getAttr('previousSlot'), found=nearest(node.x(),node.y()), next=found.index;
-          if(next<0 || found.distance>snapDistance){position(node,old);productLayer.draw();return;}
-          if(next===old){position(node,old);productLayer.draw();return;}
-          const other=slots[next]; slots[old]=other; slots[next]=node;
-          node.setAttr('slotIndex',next); position(node,next);
-          if(other){other.setAttr('slotIndex',old);position(other,old);}
-          updateCount(); productLayer.draw(); saveChairState();
+        node.on('dragstart', function () {
+          node.setAttr('previousSlot', node.getAttr('slotIndex'));
+          node.moveToTop();
+        });
+        node.on('dragend', function () {
+          const old = node.getAttr('previousSlot'),
+            found = nearest(node.x(), node.y()),
+            next = found.index;
+          if (next < 0 || found.distance > snapDistance) {
+            position(node, old);
+            productLayer.draw();
+            return;
+          }
+          if (next === old) {
+            position(node, old);
+            productLayer.draw();
+            return;
+          }
+          const other = slots[next];
+          slots[old] = other;
+          slots[next] = node;
+          node.setAttr('slotIndex', next);
+          position(node, next);
+          if (other) {
+            other.setAttr('slotIndex', old);
+            position(other, old);
+          }
+          updateCount();
+          productLayer.draw();
+          saveChairState();
         });
       }
-      function addProduct(url,title,preferredIndex) {
-        return new Promise(function(resolve) {
+      function addProduct(url, title, preferredIndex) {
+        return new Promise(function (resolve) {
           if (!url) return resolve(false);
           if (slots.filter(Boolean).length + pending >= slotCount) {
-            if (preferredIndex === undefined) alert('Maximum '+slotCount+' chair products can be added.');
+            if (preferredIndex === undefined) alert('Maximum ' + slotCount + ' chair products can be added.');
             return resolve(false);
           }
           pending++;
@@ -1258,10 +1976,17 @@
               pending = Math.max(0, pending - 1);
             }
           }
-          img.onload = function() {
+          img.onload = function () {
             done();
-            let index = Number.isInteger(preferredIndex) ? preferredIndex : slots.findIndex(function(node) { return !node; });
-            if (index < 0 || index >= slotCount || slots[index]) index = slots.findIndex(function(node) { return !node; });
+            let index = Number.isInteger(preferredIndex)
+              ? preferredIndex
+              : slots.findIndex(function (node) {
+                  return !node;
+                });
+            if (index < 0 || index >= slotCount || slots[index])
+              index = slots.findIndex(function (node) {
+                return !node;
+              });
             if (index < 0) return resolve(false);
             const node = new Konva.Image({
               image: img,
@@ -1269,14 +1994,14 @@
               height: itemSize,
               draggable: true,
               title: title,
-              name: 'chair-product'
+              name: 'chair-product',
             });
             node.setAttr('slotIndex', index);
             position(node, index);
             slots[index] = node;
             productLayer.add(node);
             enableDrag(node);
-            node.on('click tap', function() {
+            node.on('click tap', function () {
               if (!node.isDragging()) removeNode(node);
             });
             updateCount();
@@ -1284,7 +2009,7 @@
             saveChairState();
             resolve(true);
           };
-          img.onerror = function() {
+          img.onerror = function () {
             done();
             console.warn('Unable to restore/load chair product image:', url);
             resolve(false);
@@ -1292,52 +2017,119 @@
           img.src = url;
         });
       }
-      angleButtons.forEach(function(button) {
-        button.setAttribute('aria-pressed',button.classList.contains('is-active')?'true':'false');
-        button.addEventListener('click',function(){
-          const a=Number(button.dataset.angle);if(!Number.isFinite(a)||a<=0||a>=180)return;
-          maxAngle=a;angleButtons.forEach(function(b){b.classList.toggle('is-active',b===button);b.setAttribute('aria-pressed',b===button?'true':'false');});
-          slots.forEach(function(node,i){if(node)position(node,i);});productLayer.batchDraw();saveChairState();
+      angleButtons.forEach(function (button) {
+        button.setAttribute('aria-pressed', button.classList.contains('is-active') ? 'true' : 'false');
+        button.addEventListener('click', function () {
+          const a = Number(button.dataset.angle);
+          if (!Number.isFinite(a) || a <= 0 || a >= 180) return;
+          maxAngle = a;
+          angleButtons.forEach(function (b) {
+            b.classList.toggle('is-active', b === button);
+            b.setAttribute('aria-pressed', b === button ? 'true' : 'false');
+          });
+          slots.forEach(function (node, i) {
+            if (node) position(node, i);
+          });
+          productLayer.batchDraw();
+          saveChairState();
         });
       });
-      root.querySelectorAll('.circular-product-card:not(.ring-product-card)').forEach(function(card){
-        const url=card.dataset.productImage,title=card.dataset.productTitle;
-        const button=card.querySelector('.circular-add-product');
-        if(button)button.addEventListener('click',function(){addProduct(url,title);});
-        card.addEventListener('dragstart',function(e){e.dataTransfer.setData('application/x-chair-product',JSON.stringify({url:url,title:title}));e.dataTransfer.effectAllowed='copy';});
+      root.querySelectorAll('.circular-product-card:not(.ring-product-card)').forEach(function (card) {
+        const url = card.dataset.productImage,
+          title = card.dataset.productTitle;
+        const button = card.querySelector('.circular-add-product');
+        if (button)
+          button.addEventListener('click', function () {
+            addProduct(url, title);
+          });
+        card.addEventListener('dragstart', function (e) {
+          e.dataTransfer.setData('application/x-chair-product', JSON.stringify({ url: url, title: title }));
+          e.dataTransfer.effectAllowed = 'copy';
+        });
       });
-      container.addEventListener('dragover',function(e){e.preventDefault();});
-      container.addEventListener('drop',function(e){e.preventDefault();const raw=e.dataTransfer.getData('application/x-chair-product');if(!raw)return;try{const p=JSON.parse(raw);addProduct(p.url,p.title);}catch(err){console.error(err);}});
-
-      const clear=root.querySelector('.circular-clear');
-      if(clear)clear.addEventListener('click',function(){slots.forEach(function(n){if(n)n.destroy();});slots=new Array(slotCount).fill(null);updateCount();productLayer.draw();saveChairState();});
-
-
-
-      const zin=root.querySelector('.circular-zoom-in'),zout=root.querySelector('.circular-zoom-out'),zreset=root.querySelector('.circular-zoom-reset');
-      if(zin)zin.addEventListener('click',function(){applyZoom(zoom+STEP);});
-      if(zout)zout.addEventListener('click',function(){applyZoom(zoom-STEP);});
-      if(zreset)zreset.addEventListener('click',function(){applyZoom(1);});
-      const download=root.querySelector('.circular-download');
-      if(download)download.addEventListener('click',function(){
-        if(!slots.some(Boolean)){alert('Please add products to your chair design.');return;}
-        const oldZoom=zoom,oldPos=stage.position();
-        try{
-          stage.scale({x:1,y:1});stage.position({x:0,y:0});stage.draw();
-          const url=stage.toDataURL({pixelRatio:2,mimeType:'image/png'});
-          applyZoom(oldZoom);stage.position(oldPos);stage.draw();
-          const a=document.createElement('a');a.href=url;a.download='chair-product-design.png';a.click();
-        }catch(err){console.error(err);applyZoom(oldZoom);stage.position(oldPos);alert('Unable to export design. Check image permissions.');}
+      container.addEventListener('dragover', function (e) {
+        e.preventDefault();
       });
+      container.addEventListener('drop', function (e) {
+        e.preventDefault();
+        const raw = e.dataTransfer.getData('application/x-chair-product');
+        if (!raw) return;
+        try {
+          const p = JSON.parse(raw);
+          addProduct(p.url, p.title);
+        } catch (err) {
+          console.error(err);
+        }
+      });
+
+      const clear = root.querySelector('.circular-clear');
+      if (clear)
+        clear.addEventListener('click', function () {
+          slots.forEach(function (n) {
+            if (n) n.destroy();
+          });
+          slots = new Array(slotCount).fill(null);
+          updateCount();
+          productLayer.draw();
+          saveChairState();
+        });
+
+      const zin = root.querySelector('.circular-zoom-in'),
+        zout = root.querySelector('.circular-zoom-out'),
+        zreset = root.querySelector('.circular-zoom-reset');
+      if (zin)
+        zin.addEventListener('click', function () {
+          applyZoom(zoom + STEP);
+        });
+      if (zout)
+        zout.addEventListener('click', function () {
+          applyZoom(zoom - STEP);
+        });
+      if (zreset)
+        zreset.addEventListener('click', function () {
+          applyZoom(1);
+        });
+      const download = root.querySelector('.circular-download');
+      if (download)
+        download.addEventListener('click', function () {
+          if (!slots.some(Boolean)) {
+            alert('Please add products to your chair design.');
+            return;
+          }
+          const oldZoom = zoom,
+            oldPos = stage.position();
+          try {
+            stage.scale({ x: 1, y: 1 });
+            stage.position({ x: 0, y: 0 });
+            stage.draw();
+            const url = stage.toDataURL({ pixelRatio: 2, mimeType: 'image/png' });
+            applyZoom(oldZoom);
+            stage.position(oldPos);
+            stage.draw();
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'chair-product-design.png';
+            a.click();
+          } catch (err) {
+            console.error(err);
+            applyZoom(oldZoom);
+            stage.position(oldPos);
+            alert('Unable to export design. Check image permissions.');
+          }
+        });
       updateCount();
       const savedChairItems = validSavedItems(pageState.chair, slotCount);
-      const chairRestoreTasks = savedChairItems.map(function(item, index) {
+      const chairRestoreTasks = savedChairItems.map(function (item, index) {
         return item ? addProduct(item.url, item.title, index) : Promise.resolve(false);
       });
-      Promise.all(chairRestoreTasks).then(function() {
+      Promise.all(chairRestoreTasks).then(function () {
         const savedZoom = Number(pageState.chairZoom) || 1;
         applyZoom(savedZoom);
-        if (pageState.chairPosition && Number.isFinite(Number(pageState.chairPosition.x)) && Number.isFinite(Number(pageState.chairPosition.y))) {
+        if (
+          pageState.chairPosition &&
+          Number.isFinite(Number(pageState.chairPosition.x)) &&
+          Number.isFinite(Number(pageState.chairPosition.y))
+        ) {
           stage.position({ x: Number(pageState.chairPosition.x), y: Number(pageState.chairPosition.y) });
           stage.batchDraw();
         }
@@ -1349,113 +2141,189 @@
 
     /* RING DESIGNER: one shared selection fills the 4 top-view and 12 side-view markers */
     function initRingDesigner() {
-      const container=root.querySelector('.ring-canvas');
-      if(!container)return;
-      const WIDTH=1000,HEIGHT=760,MAX=Math.min(12,Math.max(1,Number(root.dataset.ringSlots)||12));
-      const countEl=root.querySelector('.ring-product-count'),maxEl=root.querySelector('.ring-product-max');
-      if(maxEl)maxEl.textContent=MAX;
-      const stage=new Konva.Stage({container:container,width:WIDTH,height:HEIGHT,draggable:true});
-      const bg=new Konva.Layer(),products=new Konva.Layer();stage.add(bg);stage.add(products);
-      let selected=new Array(MAX).fill(null),pending=0,zoom=1,metal='gold';
-      const mainSvg=root.querySelector('.ring-main-source svg'),sideSvg=root.querySelector('.ring-side-source svg');
-      const mainSlots=[{x:37.2,y:115.9},{x:279.1,y:115.9},{x:119.9,y:136.2},{x:207.8,y:136.2}];
-      const sideSlots=[50.1,118.3,186.5,254.7,322,391.4,458.7,527.1,595.6,663.8,731.9,800.2].map(function(x){return{x:x,y:107.4};});
+      const container = root.querySelector('.ring-canvas');
+      if (!container) return;
+      const WIDTH = 1000,
+        HEIGHT = 760,
+        MAX = Math.min(12, Math.max(1, Number(root.dataset.ringSlots) || 12));
+      const countEl = root.querySelector('.ring-product-count'),
+        maxEl = root.querySelector('.ring-product-max');
+      if (maxEl) maxEl.textContent = MAX;
+      const stage = new Konva.Stage({ container: container, width: WIDTH, height: HEIGHT, draggable: true });
+      const bg = new Konva.Layer(),
+        products = new Konva.Layer();
+      stage.add(bg);
+      stage.add(products);
+      let selected = new Array(MAX).fill(null),
+        pending = 0,
+        zoom = 1,
+        metal = 'gold';
+      const mainSvg = root.querySelector('.ring-main-source svg'),
+        sideSvg = root.querySelector('.ring-side-source svg');
+      const mainSlots = [
+        { x: 37.2, y: 115.9 },
+        { x: 279.1, y: 115.9 },
+        { x: 119.9, y: 136.2 },
+        { x: 207.8, y: 136.2 },
+      ];
+      const sideSlots = [50.1, 118.3, 186.5, 254.7, 322, 391.4, 458.7, 527.1, 595.6, 663.8, 731.9, 800.2].map(function (
+        x
+      ) {
+        return { x: x, y: 107.4 };
+      });
 
-      const mainBox={x:295,y:95,scale:1.2},sideBox={x:78,y:475,scale:1};
+      const mainBox = { x: 295, y: 95, scale: 1.2 },
+        sideBox = { x: 78, y: 475, scale: 1 };
 
-      const MIN=.5,MAX_Z=2.5,STEP=.1;
-      function updateCount(){const n=selected.filter(Boolean).length;if(countEl)countEl.textContent=n;}
-      function saveRingState(){
+      const MIN = 0.5,
+        MAX_Z = 2.5,
+        STEP = 0.1;
+      function updateCount() {
+        const n = selected.filter(Boolean).length;
+        if (countEl) countEl.textContent = n;
+      }
+      function saveRingState() {
         updateUrlState({
-          ring: selected.map(function(item){return item ? {url:item.url,title:item.title || ''} : null;}),
+          ring: selected.map(function (item) {
+            return item ? { url: item.url, title: item.title || '' } : null;
+          }),
           ringMetal: metal,
           ringZoom: zoom,
-          ringPosition: stage.position()
+          ringPosition: stage.position(),
         });
       }
-      function applyZoom(v){zoom=Math.max(MIN,Math.min(MAX_Z,v));stage.scale({x:zoom,y:zoom});stage.position({x:WIDTH*(1-zoom)/2,y:HEIGHT*(1-zoom)/2});const label=root.querySelector('.ring-zoom-level');if(label)label.textContent=Math.round(zoom*100)+'%';stage.batchDraw();saveRingState();}
-      stage.dragBoundFunc(function(p){if(zoom<=1)return{x:WIDTH*(1-zoom)/2,y:HEIGHT*(1-zoom)/2};const minX=WIDTH*(1-zoom),minY=HEIGHT*(1-zoom);return{x:Math.max(minX,Math.min(0,p.x)),y:Math.max(minY,Math.min(0,p.y))};});
+      function applyZoom(v) {
+        zoom = Math.max(MIN, Math.min(MAX_Z, v));
+        stage.scale({ x: zoom, y: zoom });
+        stage.position({ x: (WIDTH * (1 - zoom)) / 2, y: (HEIGHT * (1 - zoom)) / 2 });
+        const label = root.querySelector('.ring-zoom-level');
+        if (label) label.textContent = Math.round(zoom * 100) + '%';
+        stage.batchDraw();
+        saveRingState();
+      }
+      stage.dragBoundFunc(function (p) {
+        if (zoom <= 1) return { x: (WIDTH * (1 - zoom)) / 2, y: (HEIGHT * (1 - zoom)) / 2 };
+        const minX = WIDTH * (1 - zoom),
+          minY = HEIGHT * (1 - zoom);
+        return { x: Math.max(minX, Math.min(0, p.x)), y: Math.max(minY, Math.min(0, p.y)) };
+      });
       stage.on('dragend', saveRingState);
-
 
       function svgDataImage(svg, which) {
         const occupiedSlots = [];
 
-        selected.forEach(function(item, index) {
+        selected.forEach(function (item, index) {
           if (item && (which === 'side' || index < 4)) {
             occupiedSlots.push(index);
           }
         });
 
-        return svgToImage(
-          svg,
-          metal,
-          occupiedSlots,
-          which
-        ).then(function(image) {
+        return svgToImage(svg, metal, occupiedSlots, which).then(function (image) {
           const cfg = which === 'main' ? mainBox : sideBox;
 
           const w = which === 'main' ? 314 : 843;
           const h = which === 'main' ? 169 : 218;
 
-          bg.add(new Konva.Image({
-            image: image,
-            x: cfg.x,
-            y: cfg.y,
-            width: w * cfg.scale,
-            height: h * cfg.scale,
-            listening: false
-          }));
+          bg.add(
+            new Konva.Image({
+              image: image,
+              x: cfg.x,
+              y: cfg.y,
+              width: w * cfg.scale,
+              height: h * cfg.scale,
+              listening: false,
+            })
+          );
         });
       }
       function redrawBase() {
         bg.destroyChildren();
 
-        Promise.all([
-          svgDataImage(mainSvg, 'main'),
-          svgDataImage(sideSvg, 'side')
-        ]).then(function() {
-          bg.draw();
-        }).catch(function(err) {
-          console.error(err);
-          alert('Ring SVG could not be rendered. Please check the ring SVG snippets.');
-        });
+        Promise.all([svgDataImage(mainSvg, 'main'), svgDataImage(sideSvg, 'side')])
+          .then(function () {
+            bg.draw();
+          })
+          .catch(function (err) {
+            console.error(err);
+            alert('Ring SVG could not be rendered. Please check the ring SVG snippets.');
+          });
       }
 
-
-      function imageCenter(slotIndex,view){
-        if(view==='main'){
-          const p=mainSlots[slotIndex];return{x:mainBox.x+p.x*mainBox.scale,y:mainBox.y+p.y*mainBox.scale};
+      function imageCenter(slotIndex, view) {
+        if (view === 'main') {
+          const p = mainSlots[slotIndex];
+          return { x: mainBox.x + p.x * mainBox.scale, y: mainBox.y + p.y * mainBox.scale };
         }
-        const p=sideSlots[slotIndex];return{x:sideBox.x+p.x*sideBox.scale,y:sideBox.y+p.y*sideBox.scale};
+        const p = sideSlots[slotIndex];
+        return { x: sideBox.x + p.x * sideBox.scale, y: sideBox.y + p.y * sideBox.scale };
       }
-      function addVisual(img,index,view,group){
-         const p=imageCenter(index,view),size=view==='main'?54:42;
-        const node=new Konva.Image({image:img,width:size,height:size,draggable:true,name:'ring-product-image'});
-        node.offset({x:size/2,y:size/2});node.position(p);node.setAttr('slotIndex',index);node.setAttr('view',view);node.setAttr('groupKey',group);
+      function addVisual(img, index, view, group) {
+        const p = imageCenter(index, view),
+          size = view === 'main' ? 54 : 42;
+        const node = new Konva.Image({
+          image: img,
+          width: size,
+          height: size,
+          draggable: true,
+          name: 'ring-product-image',
+        });
+        node.offset({ x: size / 2, y: size / 2 });
+        node.position(p);
+        node.setAttr('slotIndex', index);
+        node.setAttr('view', view);
+        node.setAttr('groupKey', group);
         products.add(node);
-        node.on('click tap',function(){if(!node.isDragging())removeSelection(index);});
-        node.on('dragstart',function(){node.setAttr('oldSlot',node.getAttr('slotIndex'));node.moveToTop();});
-        node.on('dragend',function(){
-          const old=node.getAttr('oldSlot'),pnt=node.position();
-          const target=nearestRingSlot(pnt.x,pnt.y,node.getAttr('view'));
-          if(target.index<0||target.distance>65){repositionAll();return;}
-          if(target.index===old){repositionAll();return;}
-          const temp=selected[old];selected[old]=selected[target.index];selected[target.index]=temp;
+        node.on('click tap', function () {
+          if (!node.isDragging()) removeSelection(index);
+        });
+        node.on('dragstart', function () {
+          node.setAttr('oldSlot', node.getAttr('slotIndex'));
+          node.moveToTop();
+        });
+        node.on('dragend', function () {
+          const old = node.getAttr('oldSlot'),
+            pnt = node.position();
+          const target = nearestRingSlot(pnt.x, pnt.y, node.getAttr('view'));
+          if (target.index < 0 || target.distance > 65) {
+            repositionAll();
+            return;
+          }
+          if (target.index === old) {
+            repositionAll();
+            return;
+          }
+          const temp = selected[old];
+          selected[old] = selected[target.index];
+          selected[target.index] = temp;
           repositionAll();
         });
         return node;
       }
-      function nearestRingSlot(x,y,view){
-        const list=view==='main'?mainSlots.slice(0,4).map(function(p){return{x:mainBox.x+p.x*mainBox.scale,y:mainBox.y+p.y*mainBox.scale};}):sideSlots.map(function(p){return{x:sideBox.x+p.x,y:sideBox.y+p.y};});
-        let best=-1,distance=Infinity;list.forEach(function(p,i){const d=Math.hypot(x-p.x,y-p.y);if(d<distance){distance=d;best=i;}});
-        return{index:best,distance:distance};
+      function nearestRingSlot(x, y, view) {
+        const list =
+          view === 'main'
+            ? mainSlots.slice(0, 4).map(function (p) {
+                return { x: mainBox.x + p.x * mainBox.scale, y: mainBox.y + p.y * mainBox.scale };
+              })
+            : sideSlots.map(function (p) {
+                return { x: sideBox.x + p.x, y: sideBox.y + p.y };
+              });
+        let best = -1,
+          distance = Infinity;
+        list.forEach(function (p, i) {
+          const d = Math.hypot(x - p.x, y - p.y);
+          if (d < distance) {
+            distance = d;
+            best = i;
+          }
+        });
+        return { index: best, distance: distance };
       }
 
       function repositionAll() {
         products.destroyChildren();
 
-        selected.forEach(function(item, index) {
+        selected.forEach(function (item, index) {
           if (!item) return;
 
           addVisual(item.image, index, 'side', item.key);
@@ -1472,39 +2340,92 @@
         saveRingState();
       }
 
-      function removeSelection(index){selected[index]=null;repositionAll();}
-      function addProduct(url,title,preferredIndex){
-        return new Promise(function(resolve){
-          if(!url)return resolve(false);
-          if(selected.filter(Boolean).length+pending>=MAX){if(preferredIndex===undefined)alert('Maximum '+MAX+' ring products can be added.');return resolve(false);}
+      function removeSelection(index) {
+        selected[index] = null;
+        repositionAll();
+      }
+      function addProduct(url, title, preferredIndex) {
+        return new Promise(function (resolve) {
+          if (!url) return resolve(false);
+          if (selected.filter(Boolean).length + pending >= MAX) {
+            if (preferredIndex === undefined) alert('Maximum ' + MAX + ' ring products can be added.');
+            return resolve(false);
+          }
           pending++;
-          const img=new Image();img.crossOrigin='anonymous';let finished=false;
-          function done(){if(!finished){finished=true;pending=Math.max(0,pending-1);}}
-          img.onload=function(){
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          let finished = false;
+          function done() {
+            if (!finished) {
+              finished = true;
+              pending = Math.max(0, pending - 1);
+            }
+          }
+          img.onload = function () {
             done();
-            let index=Number.isInteger(preferredIndex)?preferredIndex:selected.findIndex(function(v){return !v;});
-            if(index<0||index>=MAX||selected[index])index=selected.findIndex(function(v){return !v;});
-            if(index<0)return resolve(false);
-            selected[index]={image:img,url:url,title:title,key:'ring-'+Date.now()+'-'+index};
+            let index = Number.isInteger(preferredIndex)
+              ? preferredIndex
+              : selected.findIndex(function (v) {
+                  return !v;
+                });
+            if (index < 0 || index >= MAX || selected[index])
+              index = selected.findIndex(function (v) {
+                return !v;
+              });
+            if (index < 0) return resolve(false);
+            selected[index] = { image: img, url: url, title: title, key: 'ring-' + Date.now() + '-' + index };
             repositionAll();
             resolve(true);
           };
-          img.onerror=function(){done();console.warn('Unable to load/restore ring product image:',url);resolve(false);};
-          img.src=url;
+          img.onerror = function () {
+            done();
+            console.warn('Unable to load/restore ring product image:', url);
+            resolve(false);
+          };
+          img.src = url;
         });
       }
-      root.querySelectorAll('.ring-product-card').forEach(function(card){
-        const url=card.dataset.productImage,title=card.dataset.productTitle,button=card.querySelector('.ring-add-product');
-        if(button)button.addEventListener('click',function(){addProduct(url,title);});
-        card.addEventListener('dragstart',function(e){e.dataTransfer.setData('application/x-ring-product',JSON.stringify({url:url,title:title}));e.dataTransfer.effectAllowed='copy';});
+      root.querySelectorAll('.ring-product-card').forEach(function (card) {
+        const url = card.dataset.productImage,
+          title = card.dataset.productTitle,
+          button = card.querySelector('.ring-add-product');
+        if (button)
+          button.addEventListener('click', function () {
+            addProduct(url, title);
+          });
+        card.addEventListener('dragstart', function (e) {
+          e.dataTransfer.setData('application/x-ring-product', JSON.stringify({ url: url, title: title }));
+          e.dataTransfer.effectAllowed = 'copy';
+        });
       });
-      container.addEventListener('dragover',function(e){e.preventDefault();});
-      container.addEventListener('drop',function(e){e.preventDefault();const raw=e.dataTransfer.getData('application/x-ring-product');if(!raw)return;try{const p=JSON.parse(raw);addProduct(p.url,p.title);}catch(err){console.error(err);}});
-      root.querySelectorAll('.ring-metal-option').forEach(function(button){button.addEventListener('click',function(){metal=button.dataset.metal;root.querySelectorAll('.ring-metal-option').forEach(function(b){b.classList.toggle('is-active',b===button);});redrawBase();saveRingState();});});
+      container.addEventListener('dragover', function (e) {
+        e.preventDefault();
+      });
+      container.addEventListener('drop', function (e) {
+        e.preventDefault();
+        const raw = e.dataTransfer.getData('application/x-ring-product');
+        if (!raw) return;
+        try {
+          const p = JSON.parse(raw);
+          addProduct(p.url, p.title);
+        } catch (err) {
+          console.error(err);
+        }
+      });
+      root.querySelectorAll('.ring-metal-option').forEach(function (button) {
+        button.addEventListener('click', function () {
+          metal = button.dataset.metal;
+          root.querySelectorAll('.ring-metal-option').forEach(function (b) {
+            b.classList.toggle('is-active', b === button);
+          });
+          redrawBase();
+          saveRingState();
+        });
+      });
 
-       const clear = root.querySelector('.ring-clear');
+      const clear = root.querySelector('.ring-clear');
       if (clear) {
-        clear.addEventListener('click', function() {
+        clear.addEventListener('click', function () {
           selected = new Array(MAX).fill(null);
 
           products.destroyChildren();
@@ -1516,33 +2437,71 @@
         });
       }
 
-
-      const zin=root.querySelector('.ring-zoom-in'),zout=root.querySelector('.ring-zoom-out'),zr=root.querySelector('.ring-zoom-reset');
-      if(zin)zin.addEventListener('click',function(){applyZoom(zoom+STEP);});if(zout)zout.addEventListener('click',function(){applyZoom(zoom-STEP);});if(zr)zr.addEventListener('click',function(){applyZoom(1);});
-      const download=root.querySelector('.ring-download');if(download)download.addEventListener('click',function(){
-        if(!selected.some(Boolean)){alert('Please add products to your ring design.');return;}
-        const oldZoom=zoom,oldPos=stage.position();
-        try{stage.scale({x:1,y:1});stage.position({x:0,y:0});stage.draw();const url=stage.toDataURL({pixelRatio:2,mimeType:'image/png'});stage.scale({x:oldZoom,y:oldZoom});stage.position(oldPos);stage.draw();const a=document.createElement('a');a.href=url;a.download='ring-product-design.png';a.click();}
-        catch(err){console.error(err);stage.scale({x:oldZoom,y:oldZoom});stage.position(oldPos);alert('Unable to export ring design. Check image permissions.');}
-      });
+      const zin = root.querySelector('.ring-zoom-in'),
+        zout = root.querySelector('.ring-zoom-out'),
+        zr = root.querySelector('.ring-zoom-reset');
+      if (zin)
+        zin.addEventListener('click', function () {
+          applyZoom(zoom + STEP);
+        });
+      if (zout)
+        zout.addEventListener('click', function () {
+          applyZoom(zoom - STEP);
+        });
+      if (zr)
+        zr.addEventListener('click', function () {
+          applyZoom(1);
+        });
+      const download = root.querySelector('.ring-download');
+      if (download)
+        download.addEventListener('click', function () {
+          if (!selected.some(Boolean)) {
+            alert('Please add products to your ring design.');
+            return;
+          }
+          const oldZoom = zoom,
+            oldPos = stage.position();
+          try {
+            stage.scale({ x: 1, y: 1 });
+            stage.position({ x: 0, y: 0 });
+            stage.draw();
+            const url = stage.toDataURL({ pixelRatio: 2, mimeType: 'image/png' });
+            stage.scale({ x: oldZoom, y: oldZoom });
+            stage.position(oldPos);
+            stage.draw();
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'ring-product-design.png';
+            a.click();
+          } catch (err) {
+            console.error(err);
+            stage.scale({ x: oldZoom, y: oldZoom });
+            stage.position(oldPos);
+            alert('Unable to export ring design. Check image permissions.');
+          }
+        });
       // Restore the metal colour before the first SVG render.
       if (pageState.ringMetal === 'silver' || pageState.ringMetal === 'gold') {
         metal = pageState.ringMetal;
       }
-      root.querySelectorAll('.ring-metal-option').forEach(function(button) {
+      root.querySelectorAll('.ring-metal-option').forEach(function (button) {
         button.classList.toggle('is-active', button.dataset.metal === metal);
       });
 
       updateCount();
       redrawBase();
       const savedRingItems = validSavedItems(pageState.ring, MAX);
-      const ringRestoreTasks = savedRingItems.map(function(item, index) {
+      const ringRestoreTasks = savedRingItems.map(function (item, index) {
         return item ? addProduct(item.url, item.title, index) : Promise.resolve(false);
       });
-      Promise.all(ringRestoreTasks).then(function() {
+      Promise.all(ringRestoreTasks).then(function () {
         const savedZoom = Number(pageState.ringZoom) || 1;
         applyZoom(savedZoom);
-        if (pageState.ringPosition && Number.isFinite(Number(pageState.ringPosition.x)) && Number.isFinite(Number(pageState.ringPosition.y))) {
+        if (
+          pageState.ringPosition &&
+          Number.isFinite(Number(pageState.ringPosition.x)) &&
+          Number.isFinite(Number(pageState.ringPosition.y))
+        ) {
           stage.position({ x: Number(pageState.ringPosition.x), y: Number(pageState.ringPosition.y) });
           stage.batchDraw();
         }
