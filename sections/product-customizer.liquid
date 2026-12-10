@@ -1674,7 +1674,7 @@
 </style>
 
 <script>
-  (function () {
+  {% comment %} (function () {
     const root = document.getElementById('circular-customizer-{{ section.id }}');
     if (!root || root.dataset.initialized === 'true') return;
 
@@ -2544,6 +2544,656 @@
           Number.isFinite(Number(pageState.ringPosition.x)) &&
           Number.isFinite(Number(pageState.ringPosition.y))
         ) {
+          stage.position({ x: Number(pageState.ringPosition.x), y: Number(pageState.ringPosition.y) });
+          stage.batchDraw();
+        }
+        saveRingState();
+      });
+      if (!savedRingItems.length) applyZoom(1);
+    }
+  })(); {% endcomment %}
+
+  (function () {
+    const root = document.getElementById('circular-customizer-{{ section.id }}');
+    if (!root || root.dataset.initialized === 'true') return;
+
+    root.dataset.initialized = 'true';
+
+    /*
+     * URL state:
+     * The complete customizer state is stored in the ?b= parameter.
+     * This keeps the design shareable and restores it after refresh.
+     */
+    const STATE_PARAM = 'b';
+
+    function encodeUrlState(value) {
+      const bytes = new TextEncoder().encode(JSON.stringify(value));
+      let binary = '';
+      bytes.forEach(function(byte) { binary += String.fromCharCode(byte); });
+      return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+    }
+
+    function decodeUrlState(value) {
+      if (!value) return {};
+      try {
+        const base64 = value.replace(/-/g, '+').replace(/_/g, '/');
+        const padded = base64 + '='.repeat((4 - base64.length % 4) % 4);
+        const binary = atob(padded);
+        const bytes = Uint8Array.from(binary, function(char) { return char.charCodeAt(0); });
+        const parsed = JSON.parse(new TextDecoder().decode(bytes));
+        return parsed && typeof parsed === 'object' ? parsed : {};
+      } catch (error) {
+        console.warn('Customizer URL state could not be decoded:', error);
+        return {};
+      }
+    }
+
+    const initialUrl = new URL(window.location.href);
+    let pageState = decodeUrlState(initialUrl.searchParams.get(STATE_PARAM));
+
+    function updateUrlState(partial) {
+      pageState = Object.assign({}, pageState, partial);
+      const url = new URL(window.location.href);
+      url.searchParams.set(STATE_PARAM, encodeUrlState(pageState));
+      window.history.replaceState(window.history.state, '', url.toString());
+    }
+
+    function validSavedItems(items, max) {
+      if (!Array.isArray(items)) return [];
+      return items.slice(0, max).map(function(item) {
+        if (!item || typeof item.url !== 'string' || !item.url) return null;
+        return { url: item.url, title: String(item.title || '') };
+      });
+    }
+
+    function loadKonva() {
+      return new Promise(function(resolve, reject) {
+        if (window.Konva) return resolve();
+        let script = document.querySelector('script[data-konva-library]');
+        if (script) {
+          script.addEventListener('load', resolve, { once:true });
+          script.addEventListener('error', reject, { once:true });
+          return;
+        }
+        script = document.createElement('script');
+        script.src = 'https://unpkg.com/konva@10/konva.min.js';
+        script.dataset.konvaLibrary = 'true';
+        script.onload = resolve;
+        script.onerror = reject;
+        document.head.appendChild(script);
+      });
+    }
+
+    function svgToImage(svgElement, metal, occupiedSlots, view) {
+        return new Promise(function(resolve, reject) {
+          if (!svgElement) {
+            return reject(new Error('Ring SVG snippet is missing.'));
+          }
+
+          const clone = svgElement.cloneNode(true);
+
+          clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+
+          const style = document.createElementNS(
+            'http://www.w3.org/2000/svg',
+            'style'
+          );
+
+          style.textContent = metal === 'silver'
+            ? '.gold_path,.gold_defs{display:none!important}.silver_path,.silver_defs{display:initial!important}'
+            : '.silver_path,.silver_defs{display:none!important}.gold_path,.gold_defs{display:initial!important}';
+
+          clone.insertBefore(style, clone.firstChild);
+
+          // Hide white circles for slots containing products
+          occupiedSlots.forEach(function(index) {
+            let slotElement = null;
+
+            if (view === 'main') {
+              const mainSlotIds = [5, 8, 6, 7];
+              slotElement = clone.querySelector(
+                '#main-slot-' + mainSlotIds[index]
+              );
+            } else {
+              slotElement = clone.querySelector(
+                '#slot-' + (index + 1)
+              );
+            }
+
+            if (slotElement) {
+              const whiteCircle = slotElement.querySelector('.center-zoom-dot');
+
+              if (whiteCircle) {
+                whiteCircle.style.display = 'none';
+              }
+            }
+          });
+
+          const markup = new XMLSerializer().serializeToString(clone);
+
+          const blob = new Blob([markup], {
+            type: 'image/svg+xml;charset=utf-8'
+          });
+
+          const objectUrl = URL.createObjectURL(blob);
+          const image = new Image();
+
+          image.onload = function() {
+            URL.revokeObjectURL(objectUrl);
+            resolve(image);
+          };
+
+          image.onerror = function() {
+            URL.revokeObjectURL(objectUrl);
+            reject(new Error('Unable to render ring SVG.'));
+          };
+
+          image.src = objectUrl;
+        });
+    }
+
+    loadKonva().then(function() {
+      // Improve Konva pointer/touch hit testing on phones and tablets.
+      Konva.hitOnDragEnabled = true;
+      Konva.capturePointerEventsEnabled = true;
+      initChairDesigner();
+      initRingDesigner();
+      initModeTabs();
+    }).catch(function(error) {
+      console.error('Konva loading error:', error);
+      alert('Customizer could not be loaded. Please refresh the page.');
+    });
+
+    function setActiveMode(mode) {
+      const safeMode = mode === 'ring' ? 'ring' : 'chair';
+      root.querySelectorAll('.customizer-mode-tab').forEach(function(tab) {
+        const active = tab.dataset.mode === safeMode;
+        tab.classList.toggle('is-active', active);
+        tab.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      root.querySelectorAll('.customizer-mode-panel').forEach(function(panel) {
+        const active = panel.dataset.modePanel === safeMode;
+        panel.hidden = !active;
+        panel.classList.toggle('is-active', active);
+      });
+      updateUrlState({ mode: safeMode });
+      window.dispatchEvent(new Event('resize'));
+    }
+
+    function initModeTabs() {
+      root.querySelectorAll('.customizer-mode-tab').forEach(function(tab) {
+        tab.addEventListener('click', function() {
+          setActiveMode(tab.dataset.mode);
+        });
+      });
+      setActiveMode(pageState.mode || 'chair');
+    }
+
+    /* CHAIR DESIGNER: existing circular functionality retained */
+    function initChairDesigner() {
+      const container = root.querySelector('.circular-canvas');
+      if (!container) return;
+      const SIZE = 800, CENTER = 400;
+      const radius = ((SIZE * Number(root.dataset.radius)) / 100) * 0.45;
+      const itemSize = Number(root.dataset.itemSize) * 1.25;
+      const slotCount = Math.max(0, Math.floor(Number(root.dataset.slots)));
+      const snapDistance = Math.max(55, itemSize * 3.15);
+      if (!Number.isFinite(slotCount) || slotCount < 1) return;
+
+      const countEl = root.querySelector('.circular-product-count');
+      const maxEl = root.querySelector('.circular-product-max');
+      const angleButtons = root.querySelectorAll('.circular-angle-option');
+      let activeAngleButton = root.querySelector('.circular-angle-option.is-active');
+      let maxAngle = Number(pageState.chairAngle) || (activeAngleButton ? Number(activeAngleButton.dataset.angle) : 60);
+      angleButtons.forEach(function(button) {
+        const active = Number(button.dataset.angle) === maxAngle;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      let pending = 0, zoom = 1;
+      const stage = new Konva.Stage({ container:container, width:SIZE, height:SIZE, draggable:true, dragDistance:8 });
+      const bgLayer = new Konva.Layer(), productLayer = new Konva.Layer();
+      stage.add(bgLayer); stage.add(productLayer);
+      let slots = new Array(slotCount).fill(null);
+      const MIN_ZOOM=.5, MAX_ZOOM=2.5, STEP=.1;
+
+      function updateCount() {
+        const count = slots.filter(Boolean).length;
+        if (countEl) countEl.textContent = count;
+        if (maxEl) maxEl.textContent = slotCount;
+      }
+      function saveChairState() {
+        updateUrlState({
+          chair: slots.map(function(node) {
+            return node ? { url: node.image().src, title: node.getAttr('title') || '' } : null;
+          }),
+          chairAngle: maxAngle,
+          chairZoom: zoom,
+          chairPosition: stage.position()
+        });
+      }
+      function applyZoom(value) {
+        zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, value));
+        stage.scale({x:zoom,y:zoom});
+        stage.position({x:CENTER*(1-zoom),y:CENTER*(1-zoom)});
+        const label = root.querySelector('.circular-zoom-level');
+        if (label) label.textContent = Math.round(zoom*100)+'%';
+        stage.batchDraw();
+        saveChairState();
+      }
+      stage.dragBoundFunc(function(pos) {
+        if (zoom <= 1) return {x:CENTER*(1-zoom),y:CENTER*(1-zoom)};
+        const min = SIZE*(1-zoom);
+        return {x:Math.max(min,Math.min(0,pos.x)),y:Math.max(min,Math.min(0,pos.y))};
+      });
+      stage.on('dragend', saveChairState);
+      function addBase(url) {
+        if (!url) return;
+        const img = new Image(); img.crossOrigin='anonymous';
+        img.onload=function() {
+          const scale=Math.min(SIZE/img.width,SIZE/img.height);
+          bgLayer.add(new Konva.Image({image:img,x:CENTER-img.width*scale/2,y:CENTER-img.height*scale/2,width:img.width*scale,height:img.height*scale,listening:false}));
+          bgLayer.draw();
+        };
+        img.src=url;
+      }
+      addBase(root.dataset.baseImage);
+      function slotAngle(i) {
+        const pairs=Math.ceil((slotCount-1)/2);
+        if (i===0 || !pairs) return 0;
+        return Math.ceil(i/2)*(maxAngle/pairs)*(i%2===1?1:-1);
+      }
+      function slotPosition(i) {
+        const rad=slotAngle(i)*Math.PI/180;
+        return {x:CENTER+radius*Math.sin(rad),y:CENTER+radius*Math.cos(rad)};
+      }
+      function nearest(x,y) {
+        let index=-1, distance=Infinity;
+        for(let i=0;i<slotCount;i++) {
+          const p=slotPosition(i), d=Math.hypot(x-p.x,y-p.y);
+          if(d<distance){distance=d;index=i;}
+        }
+        return {index:index,distance:distance};
+      }
+      function position(node,index) {
+        const p=slotPosition(index);
+        node.offset({x:node.width()/2,y:node.height()/2});
+        node.position(p);
+        node.rotation(-slotAngle(index));
+      }
+      function removeNode(node) {
+        const i=node.getAttr('slotIndex');
+        if(slots[i]===node) slots[i]=null;
+        node.destroy(); updateCount(); productLayer.batchDraw(); saveChairState();
+      }
+      function enableDrag(node) {
+        node.on('dragstart',function(){node.setAttr('previousSlot',node.getAttr('slotIndex'));node.moveToTop();});
+        node.on('dragend',function(){
+          const old=node.getAttr('previousSlot'), found=nearest(node.x(),node.y()), next=found.index;
+          if(next<0 || found.distance>snapDistance){position(node,old);productLayer.draw();saveChairState();return;}
+          if(next===old){position(node,old);productLayer.draw();saveChairState();return;}
+          const other=slots[next]; slots[old]=other; slots[next]=node;
+          node.setAttr('slotIndex',next); position(node,next);
+          if(other){other.setAttr('slotIndex',old);position(other,old);}
+          updateCount(); productLayer.draw(); saveChairState();
+        });
+      }
+      function addProduct(url,title,preferredIndex) {
+        return new Promise(function(resolve) {
+          if (!url) return resolve(false);
+          if (slots.filter(Boolean).length + pending >= slotCount) {
+            if (preferredIndex === undefined) alert('Maximum '+slotCount+' chair products can be added.');
+            return resolve(false);
+          }
+          pending++;
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          let finished = false;
+          function done() {
+            if (!finished) {
+              finished = true;
+              pending = Math.max(0, pending - 1);
+            }
+          }
+          img.onload = function() {
+            done();
+            let index = Number.isInteger(preferredIndex) ? preferredIndex : slots.findIndex(function(node) { return !node; });
+            if (index < 0 || index >= slotCount || slots[index]) index = slots.findIndex(function(node) { return !node; });
+            if (index < 0) return resolve(false);
+            const node = new Konva.Image({
+              image: img,
+              width: itemSize,
+              height: itemSize,
+              draggable: true,
+              dragDistance: 4,
+              preventDefault: true,
+              hitFunc: function(context, shape) {
+                const padding = 16;
+                context.beginPath();
+                context.rect(-itemSize / 2 - padding, -itemSize / 2 - padding, itemSize + padding * 2, itemSize + padding * 2);
+                context.closePath();
+                context.fillStrokeShape(shape);
+              },
+              title: title,
+              name: 'chair-product'
+            });
+            node.setAttr('slotIndex', index);
+            position(node, index);
+            slots[index] = node;
+            productLayer.add(node);
+            enableDrag(node);
+            // Separate mouse click and mobile tap handlers. The enlarged hit area
+            // makes small product images easier to select on touch screens.
+            node.on('click', function() {
+              if (!node.isDragging() && !node.getAttr('isRemoving')) {
+                node.setAttr('isRemoving', true);
+                removeNode(node);
+              }
+            });
+            node.on('tap', function(event) {
+              if (event && event.evt && event.evt.cancelable) event.evt.preventDefault();
+              if (!node.isDragging() && !node.getAttr('isRemoving')) {
+                node.setAttr('isRemoving', true);
+                removeNode(node);
+              }
+            });
+            node.on('touchstart', function(event) {
+              if (event && event.evt && event.evt.cancelable) event.evt.preventDefault();
+            });
+            updateCount();
+            productLayer.batchDraw();
+            saveChairState();
+            resolve(true);
+          };
+          img.onerror = function() {
+            done();
+            console.warn('Unable to restore/load chair product image:', url);
+            resolve(false);
+          };
+          img.src = url;
+        });
+      }
+      angleButtons.forEach(function(button) {
+        button.setAttribute('aria-pressed',button.classList.contains('is-active')?'true':'false');
+        button.addEventListener('click',function(){
+          const a=Number(button.dataset.angle);if(!Number.isFinite(a)||a<=0||a>=180)return;
+          maxAngle=a;angleButtons.forEach(function(b){b.classList.toggle('is-active',b===button);b.setAttribute('aria-pressed',b===button?'true':'false');});
+          slots.forEach(function(node,i){if(node)position(node,i);});productLayer.batchDraw();saveChairState();
+        });
+      });
+      root.querySelectorAll('.circular-product-card:not(.ring-product-card)').forEach(function(card){
+        const url=card.dataset.productImage,title=card.dataset.productTitle;
+        const button=card.querySelector('.circular-add-product');
+        if(button)button.addEventListener('click',function(){addProduct(url,title);});
+        card.addEventListener('dragstart',function(e){e.dataTransfer.setData('application/x-chair-product',JSON.stringify({url:url,title:title}));e.dataTransfer.effectAllowed='copy';});
+      });
+      container.addEventListener('dragover',function(e){e.preventDefault();});
+      container.addEventListener('drop',function(e){e.preventDefault();const raw=e.dataTransfer.getData('application/x-chair-product');if(!raw)return;try{const p=JSON.parse(raw);addProduct(p.url,p.title);}catch(err){console.error(err);}});
+
+      const clear=root.querySelector('.circular-clear');
+      if(clear)clear.addEventListener('click',function(){slots.forEach(function(n){if(n)n.destroy();});slots=new Array(slotCount).fill(null);updateCount();productLayer.draw();saveChairState();});
+
+
+
+      const zin=root.querySelector('.circular-zoom-in'),zout=root.querySelector('.circular-zoom-out'),zreset=root.querySelector('.circular-zoom-reset');
+      if(zin)zin.addEventListener('click',function(){applyZoom(zoom+STEP);});
+      if(zout)zout.addEventListener('click',function(){applyZoom(zoom-STEP);});
+      if(zreset)zreset.addEventListener('click',function(){applyZoom(1);});
+      const download=root.querySelector('.circular-download');
+      if(download)download.addEventListener('click',function(){
+        if(!slots.some(Boolean)){alert('Please add products to your chair design.');return;}
+        const oldZoom=zoom,oldPos=stage.position();
+        try{
+          stage.scale({x:1,y:1});stage.position({x:0,y:0});stage.draw();
+          const url=stage.toDataURL({pixelRatio:2,mimeType:'image/png'});
+          applyZoom(oldZoom);stage.position(oldPos);stage.draw();
+          const a=document.createElement('a');a.href=url;a.download='chair-product-design.png';a.click();
+        }catch(err){console.error(err);applyZoom(oldZoom);stage.position(oldPos);alert('Unable to export design. Check image permissions.');}
+      });
+      updateCount();
+      const savedChairItems = validSavedItems(pageState.chair, slotCount);
+      const chairRestoreTasks = savedChairItems.map(function(item, index) {
+        return item ? addProduct(item.url, item.title, index) : Promise.resolve(false);
+      });
+      Promise.all(chairRestoreTasks).then(function() {
+        const savedZoom = Number(pageState.chairZoom) || 1;
+        applyZoom(savedZoom);
+        if (pageState.chairPosition && Number.isFinite(Number(pageState.chairPosition.x)) && Number.isFinite(Number(pageState.chairPosition.y))) {
+          stage.position({ x: Number(pageState.chairPosition.x), y: Number(pageState.chairPosition.y) });
+          stage.batchDraw();
+        }
+        saveChairState();
+      });
+      if (!savedChairItems.length) applyZoom(1);
+      productLayer.draw();
+    }
+
+    /* RING DESIGNER: one shared selection fills the 4 top-view and 12 side-view markers */
+    function initRingDesigner() {
+      const container=root.querySelector('.ring-canvas');
+      if(!container)return;
+      const WIDTH=1000,HEIGHT=760,MAX=Math.min(12,Math.max(1,Number(root.dataset.ringSlots)||12));
+      const countEl=root.querySelector('.ring-product-count'),maxEl=root.querySelector('.ring-product-max');
+      if(maxEl)maxEl.textContent=MAX;
+      const stage=new Konva.Stage({container:container,width:WIDTH,height:HEIGHT,draggable:true,dragDistance:8});
+      const bg=new Konva.Layer(),products=new Konva.Layer();stage.add(bg);stage.add(products);
+      let selected=new Array(MAX).fill(null),pending=0,zoom=1,metal='gold';
+      const mainSvg=root.querySelector('.ring-main-source svg'),sideSvg=root.querySelector('.ring-side-source svg');
+      const mainSlots=[{x:37.2,y:115.9},{x:279.1,y:115.9},{x:119.9,y:136.2},{x:207.8,y:136.2}];
+      const sideSlots=[50.1,118.3,186.5,254.7,322,391.4,458.7,527.1,595.6,663.8,731.9,800.2].map(function(x){return{x:x,y:107.4};});
+
+      const mainBox={x:295,y:95,scale:1.2},sideBox={x:78,y:475,scale:1};
+
+      const MIN=.5,MAX_Z=2.5,STEP=.1;
+      function updateCount(){const n=selected.filter(Boolean).length;if(countEl)countEl.textContent=n;}
+      function saveRingState(){
+        updateUrlState({
+          ring: selected.map(function(item){return item ? {url:item.url,title:item.title || ''} : null;}),
+          ringMetal: metal,
+          ringZoom: zoom,
+          ringPosition: stage.position()
+        });
+      }
+      function applyZoom(v){zoom=Math.max(MIN,Math.min(MAX_Z,v));stage.scale({x:zoom,y:zoom});stage.position({x:WIDTH*(1-zoom)/2,y:HEIGHT*(1-zoom)/2});const label=root.querySelector('.ring-zoom-level');if(label)label.textContent=Math.round(zoom*100)+'%';stage.batchDraw();saveRingState();}
+      stage.dragBoundFunc(function(p){if(zoom<=1)return{x:WIDTH*(1-zoom)/2,y:HEIGHT*(1-zoom)/2};const minX=WIDTH*(1-zoom),minY=HEIGHT*(1-zoom);return{x:Math.max(minX,Math.min(0,p.x)),y:Math.max(minY,Math.min(0,p.y))};});
+      stage.on('dragend', saveRingState);
+
+
+      function svgDataImage(svg, which) {
+        const occupiedSlots = [];
+
+        selected.forEach(function(item, index) {
+          if (item && (which === 'side' || index < 4)) {
+            occupiedSlots.push(index);
+          }
+        });
+
+        return svgToImage(
+          svg,
+          metal,
+          occupiedSlots,
+          which
+        ).then(function(image) {
+          const cfg = which === 'main' ? mainBox : sideBox;
+
+          const w = which === 'main' ? 314 : 843;
+          const h = which === 'main' ? 169 : 218;
+
+          bg.add(new Konva.Image({
+            image: image,
+            x: cfg.x,
+            y: cfg.y,
+            width: w * cfg.scale,
+            height: h * cfg.scale,
+            listening: false
+          }));
+        });
+      }
+      function redrawBase() {
+        bg.destroyChildren();
+
+        Promise.all([
+          svgDataImage(mainSvg, 'main'),
+          svgDataImage(sideSvg, 'side')
+        ]).then(function() {
+          bg.draw();
+        }).catch(function(err) {
+          console.error(err);
+          alert('Ring SVG could not be rendered. Please check the ring SVG snippets.');
+        });
+      }
+
+
+      function imageCenter(slotIndex,view){
+        if(view==='main'){
+          const p=mainSlots[slotIndex];return{x:mainBox.x+p.x*mainBox.scale,y:mainBox.y+p.y*mainBox.scale};
+        }
+        const p=sideSlots[slotIndex];return{x:sideBox.x+p.x*sideBox.scale,y:sideBox.y+p.y*sideBox.scale};
+      }
+      function addVisual(img,index,view,group){
+         const p=imageCenter(index,view),size=view==='main'?54:42;
+        const node=new Konva.Image({
+          image:img,
+          width:size,
+          height:size,
+          draggable:true,
+          dragDistance:4,
+          preventDefault:true,
+          hitFunc:function(context, shape) {
+            const padding=15;
+            context.beginPath();
+            context.rect(-size/2-padding,-size/2-padding,size+padding*2,size+padding*2);
+            context.closePath();
+            context.fillStrokeShape(shape);
+          },
+          name:'ring-product-image'
+        });
+        node.offset({x:size/2,y:size/2});node.position(p);node.setAttr('slotIndex',index);node.setAttr('view',view);node.setAttr('groupKey',group);
+        products.add(node);
+        node.on('click',function(){
+          if(!node.isDragging() && !node.getAttr('isRemoving')) {
+            node.setAttr('isRemoving',true);
+            removeSelection(index);
+          }
+        });
+        node.on('tap',function(event){
+          if(event && event.evt && event.evt.cancelable) event.evt.preventDefault();
+          if(!node.isDragging() && !node.getAttr('isRemoving')) {
+            node.setAttr('isRemoving',true);
+            removeSelection(index);
+          }
+        });
+        node.on('touchstart',function(event){
+          if(event && event.evt && event.evt.cancelable) event.evt.preventDefault();
+        });
+        node.on('dragstart',function(){node.setAttr('oldSlot',node.getAttr('slotIndex'));node.moveToTop();});
+        node.on('dragend',function(){
+          const old=node.getAttr('oldSlot'),pnt=node.position();
+          const target=nearestRingSlot(pnt.x,pnt.y,node.getAttr('view'));
+          if(target.index<0||target.distance>65){repositionAll();return;}
+          if(target.index===old){repositionAll();return;}
+          const temp=selected[old];selected[old]=selected[target.index];selected[target.index]=temp;
+          repositionAll();
+        });
+        return node;
+      }
+      function nearestRingSlot(x,y,view){
+        const list=view==='main'?mainSlots.slice(0,4).map(function(p){return{x:mainBox.x+p.x*mainBox.scale,y:mainBox.y+p.y*mainBox.scale};}):sideSlots.map(function(p){return{x:sideBox.x+p.x,y:sideBox.y+p.y};});
+        let best=-1,distance=Infinity;list.forEach(function(p,i){const d=Math.hypot(x-p.x,y-p.y);if(d<distance){distance=d;best=i;}});
+        return{index:best,distance:distance};
+      }
+
+      function repositionAll() {
+        products.destroyChildren();
+
+        selected.forEach(function(item, index) {
+          if (!item) return;
+
+          addVisual(item.image, index, 'side', item.key);
+
+          if (index < 4) {
+            addVisual(item.image, index, 'main', item.key);
+          }
+        });
+
+        redrawBase();
+
+        products.draw();
+        updateCount();
+        saveRingState();
+      }
+
+      function removeSelection(index){selected[index]=null;repositionAll();}
+      function addProduct(url,title,preferredIndex){
+        return new Promise(function(resolve){
+          if(!url)return resolve(false);
+          if(selected.filter(Boolean).length+pending>=MAX){if(preferredIndex===undefined)alert('Maximum '+MAX+' ring products can be added.');return resolve(false);}
+          pending++;
+          const img=new Image();img.crossOrigin='anonymous';let finished=false;
+          function done(){if(!finished){finished=true;pending=Math.max(0,pending-1);}}
+          img.onload=function(){
+            done();
+            let index=Number.isInteger(preferredIndex)?preferredIndex:selected.findIndex(function(v){return !v;});
+            if(index<0||index>=MAX||selected[index])index=selected.findIndex(function(v){return !v;});
+            if(index<0)return resolve(false);
+            selected[index]={image:img,url:url,title:title,key:'ring-'+Date.now()+'-'+index};
+            repositionAll();
+            resolve(true);
+          };
+          img.onerror=function(){done();console.warn('Unable to load/restore ring product image:',url);resolve(false);};
+          img.src=url;
+        });
+      }
+      root.querySelectorAll('.ring-product-card').forEach(function(card){
+        const url=card.dataset.productImage,title=card.dataset.productTitle,button=card.querySelector('.ring-add-product');
+        if(button)button.addEventListener('click',function(){addProduct(url,title);});
+        card.addEventListener('dragstart',function(e){e.dataTransfer.setData('application/x-ring-product',JSON.stringify({url:url,title:title}));e.dataTransfer.effectAllowed='copy';});
+      });
+      container.addEventListener('dragover',function(e){e.preventDefault();});
+      container.addEventListener('drop',function(e){e.preventDefault();const raw=e.dataTransfer.getData('application/x-ring-product');if(!raw)return;try{const p=JSON.parse(raw);addProduct(p.url,p.title);}catch(err){console.error(err);}});
+      root.querySelectorAll('.ring-metal-option').forEach(function(button){button.addEventListener('click',function(){metal=button.dataset.metal;root.querySelectorAll('.ring-metal-option').forEach(function(b){b.classList.toggle('is-active',b===button);});redrawBase();saveRingState();});});
+
+       const clear = root.querySelector('.ring-clear');
+      if (clear) {
+        clear.addEventListener('click', function() {
+          selected = new Array(MAX).fill(null);
+
+          products.destroyChildren();
+          products.draw();
+
+          redrawBase();
+          updateCount();
+          saveRingState();
+        });
+      }
+
+
+      const zin=root.querySelector('.ring-zoom-in'),zout=root.querySelector('.ring-zoom-out'),zr=root.querySelector('.ring-zoom-reset');
+      if(zin)zin.addEventListener('click',function(){applyZoom(zoom+STEP);});if(zout)zout.addEventListener('click',function(){applyZoom(zoom-STEP);});if(zr)zr.addEventListener('click',function(){applyZoom(1);});
+      const download=root.querySelector('.ring-download');if(download)download.addEventListener('click',function(){
+        if(!selected.some(Boolean)){alert('Please add products to your ring design.');return;}
+        const oldZoom=zoom,oldPos=stage.position();
+        try{stage.scale({x:1,y:1});stage.position({x:0,y:0});stage.draw();const url=stage.toDataURL({pixelRatio:2,mimeType:'image/png'});stage.scale({x:oldZoom,y:oldZoom});stage.position(oldPos);stage.draw();const a=document.createElement('a');a.href=url;a.download='ring-product-design.png';a.click();}
+        catch(err){console.error(err);stage.scale({x:oldZoom,y:oldZoom});stage.position(oldPos);alert('Unable to export ring design. Check image permissions.');}
+      });
+      // Restore the metal colour before the first SVG render.
+      if (pageState.ringMetal === 'silver' || pageState.ringMetal === 'gold') {
+        metal = pageState.ringMetal;
+      }
+      root.querySelectorAll('.ring-metal-option').forEach(function(button) {
+        button.classList.toggle('is-active', button.dataset.metal === metal);
+      });
+
+      updateCount();
+      redrawBase();
+      const savedRingItems = validSavedItems(pageState.ring, MAX);
+      const ringRestoreTasks = savedRingItems.map(function(item, index) {
+        return item ? addProduct(item.url, item.title, index) : Promise.resolve(false);
+      });
+      Promise.all(ringRestoreTasks).then(function() {
+        const savedZoom = Number(pageState.ringZoom) || 1;
+        applyZoom(savedZoom);
+        if (pageState.ringPosition && Number.isFinite(Number(pageState.ringPosition.x)) && Number.isFinite(Number(pageState.ringPosition.y))) {
           stage.position({ x: Number(pageState.ringPosition.x), y: Number(pageState.ringPosition.y) });
           stage.batchDraw();
         }
