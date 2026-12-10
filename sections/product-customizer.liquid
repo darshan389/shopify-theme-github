@@ -1,4 +1,4 @@
-<div
+{% comment %} <div
   id="circular-customizer-{{ section.id }}"
   class="circular-customizer"
   data-base-image="{% if section.settings.base_image != blank %}{{ section.settings.base_image | image_url: width: 1600 }}{% endif %}"
@@ -234,7 +234,7 @@
 </style>
 
 <script>
-  {% comment %} (function () {
+  (function () {
     const root = document.getElementById('circular-customizer-{{ section.id }}');
     if (!root || root.dataset.initialized === 'true') return;
     root.dataset.initialized = 'true';
@@ -662,8 +662,303 @@
       });
       redrawBase();applyZoom(1);updateCount();
     }
-  })(); {% endcomment %}
+  })();
+</script>
 
+{% schema %}
+{
+  "name": "Circular Product Designer",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Create Your Design" },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "Select products and arrange them on your chair or ring design."
+    },
+    { "type": "image_picker", "id": "base_image", "label": "Chair Base Image" },
+    { "type": "collection", "id": "collection", "label": "Chair Product Collection" },
+    {
+      "type": "range",
+      "id": "slot_count",
+      "label": "Chair Maximum Product Images",
+      "min": 4,
+      "max": 24,
+      "step": 1,
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "circle_radius",
+      "label": "Chair Circular Position Radius",
+      "min": 0,
+      "max": 400,
+      "step": 4,
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "item_size",
+      "label": "Chair Product Image Size",
+      "min": 30,
+      "max": 120,
+      "step": 5,
+      "default": 65
+    },
+    { "type": "collection", "id": "ring_collection", "label": "Ring Product Collection" },
+    {
+      "type": "range",
+      "id": "ring_slot_count",
+      "label": "Ring Maximum Product Images",
+      "min": 4,
+      "max": 12,
+      "step": 1,
+      "default": 12
+    },
+    { "type": "color", "id": "background_color", "label": "Section Background", "default": "#ffffff" }
+  ],
+  "presets": [{ "name": "Circular Product Designer" }]
+}
+{% endschema %} {% endcomment %}
+
+
+
+<div
+  id="circular-customizer-{{ section.id }}"
+  class="circular-customizer"
+  data-base-image="{% if section.settings.base_image != blank %}{{ section.settings.base_image | image_url: width: 1600 }}{% endif %}"
+  data-radius="{{ section.settings.circle_radius }}"
+  data-item-size="{{ section.settings.item_size }}"
+  data-slots="{{ section.settings.slot_count }}"
+  data-ring-slots="{{ section.settings.ring_slot_count }}"
+>
+  <div class="circular-customizer-heading">
+    <h2>{{ section.settings.heading }}</h2>
+    <p>{{ section.settings.description }}</p>
+  </div>
+
+  <div class="customizer-mode-tabs" role="tablist" aria-label="Choose design type">
+    <button type="button" class="customizer-mode-tab is-active" data-mode="chair" aria-selected="true">Chair</button>
+    <button type="button" class="customizer-mode-tab" data-mode="ring" aria-selected="false">Ring</button>
+  </div>
+
+  <!-- CHAIR MODE -->
+  <div class="customizer-mode-panel is-active" data-mode-panel="chair">
+    <div class="circular-customizer-layout">
+      <div class="circular-product-panel">
+        <h3>Select Chair Products</h3>
+        <div class="circular-product-counter">
+          <span class="circular-product-count">0</span><span>/</span>
+          <span class="circular-product-max">{{ section.settings.slot_count }}</span>
+          <span>Products Selected</span>
+        </div>
+        <div class="circular-product-grid">
+          {% assign custom_collection = section.settings.collection %}
+          {% if custom_collection != blank %}
+            {% for product in custom_collection.products limit: 50 %}
+              {% if product.featured_image != blank %}
+                <div
+                  class="circular-product-card"
+                  draggable="true"
+                  data-product-title="{{ product.title | escape }}"
+                  data-product-image="{{ product.featured_image | image_url: width: 800 }}"
+                >
+                  <div class="circular-product-image">
+                    <img
+                      src="{{ product.featured_image | image_url: width: 350 }}"
+                      alt="{{ product.title | escape }}"
+                      loading="lazy"
+                      width="350"
+                      height="350"
+                    >
+                  </div>
+                  <p>{{ product.title }}</p>
+                  <button type="button" class="circular-add-product">Add to Circle +</button>
+                </div>
+              {% endif %}
+            {% endfor %}
+          {% else %}
+            <p>Select a Chair collection in section settings.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="circular-editor-panel">
+        <div class="circular-editor-header">
+          <h3>Your Chair Design</h3>
+          <div class="circular-editor-controls">
+            <span class="circular-angle-label">Image Layout:</span>
+            <button type="button" class="circular-angle-option" data-angle="45">Compact</button>
+            <button type="button" class="circular-angle-option is-active" data-angle="60">Balanced</button>
+            <button type="button" class="circular-angle-option" data-angle="75">Wide</button>
+            <div class="circular-zoom-controls">
+              <button type="button" class="circular-zoom-out" aria-label="Zoom out">−</button>
+              <span class="circular-zoom-level">100%</span>
+              <button type="button" class="circular-zoom-in" aria-label="Zoom in">+</button>
+              <button type="button" class="circular-zoom-reset">Reset Zoom</button>
+            </div>
+            <button type="button" class="circular-clear">Reset Design</button>
+          </div>
+        </div>
+        <div class="circular-canvas-wrapper">
+          <div class="circular-canvas" id="circular-stage-{{ section.id }}"></div>
+        </div>
+        <div class="circular-editor-info">
+          <p>
+            Drag products into the circle. Drag existing images to exchange positions. Click an added image to remove
+            it.
+          </p>
+          <button type="button" class="circular-download">Download Chair Design</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RING MODE -->
+  <div class="customizer-mode-panel" data-mode-panel="ring" hidden>
+    <div class="circular-customizer-layout">
+      <div class="circular-product-panel">
+        <h3>Select Ring Products</h3>
+        <div class="circular-product-counter">
+          <span class="ring-product-count">0</span><span>/</span>
+          <span class="ring-product-max">{{ section.settings.ring_slot_count }}</span>
+          <span>Products Selected</span>
+        </div>
+        <div class="circular-product-grid ring-product-grid">
+          {% assign ring_collection = section.settings.ring_collection %}
+          {% if ring_collection != blank %}
+            {% for product in ring_collection.products limit: 50 %}
+              {% if product.featured_image != blank %}
+                <div
+                  class="circular-product-card ring-product-card"
+                  draggable="true"
+                  data-product-title="{{ product.title | escape }}"
+                  data-product-image="{{ product.featured_image | image_url: width: 800 }}"
+                >
+                  <div class="circular-product-image">
+                    <img
+                      src="{{ product.featured_image | image_url: width: 350 }}"
+                      alt="{{ product.title | escape }}"
+                      loading="lazy"
+                      width="350"
+                      height="350"
+                    >
+                  </div>
+                  <p>{{ product.title }}</p>
+                  <button type="button" class="circular-add-product ring-add-product">Add to Ring +</button>
+                </div>
+              {% endif %}
+            {% endfor %}
+          {% else %}
+            <p>Select a Ring collection in section settings.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="circular-editor-panel ring-editor-panel">
+        <div class="circular-editor-header">
+          <h3>Your Ring Design</h3>
+          <div class="circular-editor-controls ring-editor-controls">
+            <div class="ring-metal-controls" aria-label="Ring metal colour">
+              <button type="button" class="ring-metal-option is-active" data-metal="gold">Gold</button>
+              <button type="button" class="ring-metal-option" data-metal="silver">Silver</button>
+            </div>
+            <div class="circular-zoom-controls">
+              <button type="button" class="ring-zoom-out" aria-label="Zoom out">−</button>
+              <span class="ring-zoom-level">100%</span>
+              <button type="button" class="ring-zoom-in" aria-label="Zoom in">+</button>
+              <button type="button" class="ring-zoom-reset">Reset Zoom</button>
+            </div>
+            <button type="button" class="ring-clear">Reset Ring</button>
+          </div>
+        </div>
+
+        <div class="ring-canvas-wrapper">
+          <div class="ring-canvas" id="ring-stage-{{ section.id }}"></div>
+        </div>
+        <div class="circular-editor-info">
+          <p>
+            Each selected product appears in the ring top view (first 4 positions) and side view (up to 12 positions).
+            Drag to change position or click an image to remove it.
+          </p>
+          <button type="button" class="ring-download">Download Ring Design</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SVG SOURCE: separate snippets keep the supplied SVG markup out of the visible layout -->
+  <div class="ring-svg-source" aria-hidden="true" hidden>
+    <div class="ring-main-source">{% render 'ring-main-svg' %}</div>
+    <div class="ring-side-source">{% render 'ring-side-svg' %}</div>
+  </div>
+</div>
+
+<style>
+  #circular-customizer-{{ section.id }} { padding:50px 20px; background:{{ section.settings.background_color }}; }
+  #circular-customizer-{{ section.id }} * { box-sizing:border-box; }
+  #circular-customizer-{{ section.id }} .circular-customizer-heading { text-align:center; margin-bottom:28px; }
+  #circular-customizer-{{ section.id }} .circular-customizer-heading h2 { font-size:30px; margin:0 0 10px; }
+  #circular-customizer-{{ section.id }} .circular-customizer-heading p { margin:0; color:#777; }
+  #circular-customizer-{{ section.id }} .customizer-mode-tabs { display:flex; justify-content:center; gap:10px; margin:0 auto 25px; }
+  #circular-customizer-{{ section.id }} .customizer-mode-tab { min-width:130px; padding:12px 24px; border:1px solid #333; background:#fff; color:#333; cursor:pointer; }
+  #circular-customizer-{{ section.id }} .customizer-mode-tab.is-active { background:#333; color:#fff; }
+  #circular-customizer-{{ section.id }} .customizer-mode-panel[hidden] { display:none !important; }
+  #circular-customizer-{{ section.id }} .circular-customizer-layout { display:grid; grid-template-columns:300px minmax(0,1fr); gap:25px; max-width:1400px; margin:auto; align-items:start; }
+  #circular-customizer-{{ section.id }} .circular-product-panel,
+  #circular-customizer-{{ section.id }} .circular-editor-panel { background:#fff; padding:20px; border:1px solid #e5e5e5; border-radius:8px; min-width:0; }
+  #circular-customizer-{{ section.id }} .circular-product-panel h3,
+  #circular-customizer-{{ section.id }} .circular-editor-header h3 { margin:0 0 18px; font-size:19px; }
+  #circular-customizer-{{ section.id }} .circular-product-counter { display:flex; align-items:center; gap:5px; margin:-7px 0 15px; font-size:12px; color:#555; }
+  #circular-customizer-{{ section.id }} .circular-product-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+  #circular-customizer-{{ section.id }} .circular-product-card { min-width:0; padding:8px; border:1px solid #e5e5e5; cursor:grab; border-radius:5px; text-align:center; }
+  #circular-customizer-{{ section.id }} .circular-product-card:hover { border-color:#555; }
+  #circular-customizer-{{ section.id }} .circular-product-image { aspect-ratio:1; background:#f7f7f7; overflow:hidden; }
+  #circular-customizer-{{ section.id }} .circular-product-image img { width:100%; height:100%; object-fit:contain; display:block; }
+  #circular-customizer-{{ section.id }} .circular-product-card p { font-size:12px; margin:9px 0; }
+  #circular-customizer-{{ section.id }} .circular-add-product { width:100%; padding:9px 5px; background:#333; color:#fff; border:0; font-size:11px; cursor:pointer; }
+  #circular-customizer-{{ section.id }} .circular-editor-header { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:15px; }
+  #circular-customizer-{{ section.id }} .circular-editor-header h3 { margin:0; }
+  #circular-customizer-{{ section.id }} .circular-editor-controls { display:flex; align-items:center; justify-content:flex-end; gap:8px; flex-wrap:wrap; }
+  #circular-customizer-{{ section.id }} .circular-zoom-controls { display:flex; align-items:center; gap:6px; }
+  #circular-customizer-{{ section.id }} .circular-zoom-controls button { min-width:34px; min-height:34px; padding:6px 10px; border:1px solid #ddd; background:#fff; color:#333; cursor:pointer; border-radius:4px; font-size:16px; line-height:1; }
+  #circular-customizer-{{ section.id }} .circular-zoom-controls .circular-zoom-reset { font-size:12px; min-width:auto; }
+  #circular-customizer-{{ section.id }} .circular-zoom-level { min-width:44px; text-align:center; font-size:12px; color:#555; font-variant-numeric:tabular-nums; }
+  #circular-customizer-{{ section.id }} .circular-clear,
+  #circular-customizer-{{ section.id }} .ring-clear { padding:9px 15px; background:#777; color:#fff; border:0; cursor:pointer; }
+  #circular-customizer-{{ section.id }} .circular-canvas-wrapper { cursor:grab; touch-action:none; width:100%; max-width:760px; aspect-ratio:1; margin:auto; overflow:hidden; background:#f5f2ed; border:1px dashed #ccc; }
+  #circular-customizer-{{ section.id }} .circular-canvas,
+  #circular-customizer-{{ section.id }} .ring-canvas { width:100%; height:100%; }
+  #circular-customizer-{{ section.id }} .circular-canvas canvas,
+  #circular-customizer-{{ section.id }} .ring-canvas canvas { display:block; width:100% !important; height:100% !important; }
+  #circular-customizer-{{ section.id }} .ring-canvas-wrapper { width:100%; max-width:1000px; aspect-ratio:1000 / 760; margin:auto; overflow:hidden; background:#fff; border:1px dashed #ccc; cursor:grab; touch-action:none; }
+  #circular-customizer-{{ section.id }} .circular-editor-info { text-align:center; padding-top:18px; }
+  #circular-customizer-{{ section.id }} .circular-editor-info p { color:#777; font-size:13px; margin:0 0 10px; }
+  #circular-customizer-{{ section.id }} .circular-download,
+  #circular-customizer-{{ section.id }} .ring-download { padding:13px 25px; background:#333; color:#fff; border:0; cursor:pointer; }
+  #circular-customizer-{{ section.id }} .circular-angle-label { font-size:12px; color:#555; }
+  #circular-customizer-{{ section.id }} .circular-angle-option,
+  #circular-customizer-{{ section.id }} .ring-metal-option { padding:8px 12px; border:1px solid #ddd; background:#fff; color:#333; cursor:pointer; border-radius:4px; font-size:12px; }
+  #circular-customizer-{{ section.id }} .circular-angle-option.is-active,
+  #circular-customizer-{{ section.id }} .ring-metal-option.is-active { background:#333; color:#fff; border-color:#333; }
+  #circular-customizer-{{ section.id }} .ring-metal-controls { display:flex; gap:5px; }
+  #circular-customizer-{{ section.id }} .ring-svg-source { display:none !important; }
+  @media(max-width:850px) {
+    #circular-customizer-{{ section.id }} .circular-customizer-layout { grid-template-columns:1fr; }
+    #circular-customizer-{{ section.id }} .circular-product-panel { order:1; }
+    #circular-customizer-{{ section.id }} .circular-editor-panel { order:2; }
+  }
+  @media(max-width:550px) {
+    #circular-customizer-{{ section.id }} { padding:30px 12px; }
+    #circular-customizer-{{ section.id }} .circular-customizer-heading h2 { font-size:23px; }
+    #circular-customizer-{{ section.id }} .circular-editor-panel,
+    #circular-customizer-{{ section.id }} .circular-product-panel { padding:12px; }
+    #circular-customizer-{{ section.id }} .customizer-mode-tab { min-width:110px; }
+    #circular-customizer-{{ section.id }} .ring-editor-controls { justify-content:flex-start; }
+  }
+</style>
+
+<script>
   (function () {
     const root = document.getElementById('circular-customizer-{{ section.id }}');
     if (!root || root.dataset.initialized === 'true') return;
