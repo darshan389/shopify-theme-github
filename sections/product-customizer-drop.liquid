@@ -1,0 +1,178 @@
+
+{% liquid
+  assign main_product = product
+  assign selected_variant = main_product.selected_or_first_available_variant
+  assign front_image = main_product.featured_image
+%}
+
+{% if main_product != blank %}
+<section
+  id="product-customizer-{{ section.id }}"
+  class="pc-builder"
+  data-section-id="{{ section.id }}"
+  data-main-product="{{ main_product.title | escape }}"
+  data-main-variant="{{ selected_variant.id }}"
+  data-main-image="{{ front_image | image_url: width: 1600 }}"
+  data-back-image="{% if section.settings.back_image != blank %}{{ section.settings.back_image | image_url: width: 1600 }}{% endif %}"
+  data-main-price="{{ selected_variant.price }}"
+>
+  <div class="pc-top">
+
+    <!-- LEFT PRODUCT PANEL -->
+    <aside class="pc-sidebar">
+      <h3>{{ main_product.title }}</h3>
+
+      <div class="pc-sidebar-image">
+        <img src="{{ front_image | image_url: width: 400 }}" alt="{{ main_product.title | escape }}">
+      </div>
+
+      <div class="pc-gift">
+        <label>
+          <input type="checkbox" class="pc-gift-checkbox">
+          Add a Gift Note
+        </label>
+
+        <textarea class="pc-gift-note" placeholder="Write your gift note" hidden></textarea>
+      </div>
+
+      <div class="pc-price-row">
+        <span>Your Order</span>
+        <strong class="pc-total-price">{{ selected_variant.price | money }}</strong>
+      </div>
+
+      {% if main_product.variants.size > 1 %}
+        <label class="pc-variant-label" for="pc-main-variant-{{ section.id }}">Select Variant</label>
+        <select id="pc-main-variant-{{ section.id }}" class="pc-main-variant">
+          {% for variant in main_product.variants %}
+            <option
+              value="{{ variant.id }}"
+              data-price="{{ variant.price }}"
+              {% if variant.id == selected_variant.id %}selected{% endif %}
+              {% unless variant.available %}disabled{% endunless %}
+            >
+              {{ variant.title }}{% unless variant.available %} - Sold Out{% endunless %}
+            </option>
+          {% endfor %}
+        </select>
+      {% endif %}
+
+      <button type="button" class="pc-add-cart">
+        Add to Bag
+      </button>
+
+      <p class="pc-cart-message" aria-live="polite"></p>
+    </aside>
+
+    <!-- MAIN KONVA AREA -->
+    <div class="pc-workspace">
+
+      <div class="pc-toolbar">
+        <button type="button" class="pc-zoom-in" aria-label="Zoom in">＋</button>
+        <button type="button" class="pc-zoom-out" aria-label="Zoom out">－</button>
+        <button type="button" class="pc-undo" aria-label="Undo">↶</button>
+        <button type="button" class="pc-reset" aria-label="Reset view">Reset</button>
+      </div>
+
+      <div class="pc-view-switch">
+        <button type="button" class="pc-view-btn active" data-view="front">
+          <span>Front</span>
+          <img src="{{ front_image | image_url: width: 150 }}" alt="Front">
+        </button>
+
+        {% if section.settings.back_image != blank %}
+          <button type="button" class="pc-view-btn" data-view="back">
+            <span>Back</span>
+            <img src="{{ section.settings.back_image | image_url: width: 150 }}" alt="Back">
+          </button>
+        {% endif %}
+      </div>
+
+      <div class="pc-stage-wrapper">
+        <div class="pc-stage" aria-label="Product customization canvas"></div>
+      </div>
+
+      <div class="pc-selected-tools">
+        <span class="pc-selected-label">Select a patch to edit</span>
+        <button type="button" class="pc-rotate-left" disabled>↶ Rotate</button>
+        <button type="button" class="pc-rotate-right" disabled>Rotate ↷</button>
+        <button type="button" class="pc-remove" disabled>Remove</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- BOTTOM PRODUCT SLIDER -->
+  <div class="pc-products-section">
+    <div class="pc-products-heading">
+      <h3>{{ section.settings.slider_heading }}</h3>
+      <p>Drag patches onto your product to customize it.</p>
+    </div>
+
+    <div class="pc-products-slider">
+      {% if section.settings.patch_collection != blank %}
+        {% for patch in section.settings.patch_collection.products limit: 50 %}
+          {% assign patch_variant = patch.selected_or_first_available_variant %}
+
+          {% if patch_variant.available and patch.featured_image != blank %}
+            <div
+              class="pc-product-card"
+              draggable="true"
+              data-image="{{ patch.featured_image | image_url: width: 600 }}"
+              data-title="{{ patch.title | escape }}"
+              data-variant="{{ patch_variant.id }}"
+              data-price="{{ patch_variant.price }}"
+              data-product-id="{{ patch.id }}"
+              data-handle="{{ patch.handle }}"
+            >
+              <button type="button" class="pc-product-add" aria-label="Add {{ patch.title | escape }}">
+                +
+              </button>
+
+              <img
+                src="{{ patch.featured_image | image_url: width: 300 }}"
+                alt="{{ patch.title | escape }}"
+                loading="lazy"
+              >
+
+              <span class="pc-product-title">{{ patch.title }}</span>
+              <span class="pc-product-price">{{ patch.price | money }}</span>
+            </div>
+          {% endif %}
+        {% endfor %}
+      {% else %}
+        <p>Please select a patch collection in section settings.</p>
+      {% endif %}
+    </div>
+  </div>
+
+</section>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Product Customizer 2",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "back_image",
+      "label": "Back Product Image"
+    },
+    {
+      "type": "collection",
+      "id": "patch_collection",
+      "label": "Select Patches Collection"
+    },
+    {
+      "type": "text",
+      "id": "slider_heading",
+      "label": "Slider Heading",
+      "default": "More Patches"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product Customizer 2"
+    }
+  ]
+}
+{% endschema %}
