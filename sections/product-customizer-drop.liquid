@@ -543,3 +543,694 @@
     }
   }
 </style>
+
+
+{% javascript %}
+  
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('.pc-builder').forEach(function (root) {
+    if (root.dataset.initialized === 'true') return;
+    root.dataset.initialized = 'true';
+
+    function loadKonva() {
+      return new Promise(function (resolve, reject) {
+        if (window.Konva) {
+          resolve();
+          return;
+        }
+
+        let existingScript = document.querySelector('[data-konva-library]');
+
+        if (existingScript) {
+          existingScript.addEventListener('load', resolve, { once: true });
+          existingScript.addEventListener('error', reject, { once: true });
+          return;
+        }
+
+        let script = document.createElement('script');
+        script.src = 'https://unpkg.com/konva@10/konva.min.js';
+        script.dataset.konvaLibrary = 'true';
+        script.onload = resolve;
+        script.onerror = reject;
+        document.head.appendChild(script);
+      });
+    }
+
+    loadKonva().then(function () {
+      initializeCustomizer();
+    }).catch(function (error) {
+      console.error('Konva loading error:', error);
+    });
+
+    function initializeCustomizer() {
+      const stageWrapper = root.querySelector('.pc-stage-wrapper');
+      const stageContainer = root.querySelector('.pc-stage');
+      const cards = root.querySelectorAll('.pc-product-card');
+
+      if (!stageWrapper || !stageContainer) return;
+
+      const SIZE = 900;
+      const PATCH_SIZE = 110;
+      const MIN_ZOOM = 0.6;
+      const MAX_ZOOM = 2.5;
+      const ZOOM_STEP = 0.2;
+
+      let zoom = 1;
+      let activeView = 'front';
+      let selectedPatch = null;
+      let history = [];
+
+      const productViews = {
+        front: {
+          image: root.dataset.mainImage,
+          patches: []
+        },
+        back: {
+          image: root.dataset.backImage,
+          patches: []
+        }
+      };
+
+      const stage = new Konva.Stage({
+        container: stageContainer,
+        width: SIZE,
+        height: SIZE
+      });
+
+      const backgroundLayer = new Konva.Layer();
+      const frontLayer = new Konva.Layer();
+      const backLayer = new Konva.Layer();
+
+      const layers = {
+        front: frontLayer,
+        back: backLayer
+      };
+
+      stage.add(backgroundLayer);
+      stage.add(frontLayer);
+      stage.add(backLayer);
+
+      frontLayer.visible(true);
+      backLayer.visible(false);
+
+      let backgroundNode = null;
+
+      function loadImage(url) {
+        return new Promise(function (resolve, reject) {
+          const image = new Image();
+          image.crossOrigin = 'anonymous';
+
+          image.onload = function () {
+            resolve(image);
+          };
+
+          image.onerror = reject;
+          image.src = url;
+        });
+      }
+
+      function saveHistory() {
+        history.push(JSON.stringify({
+          front: productViews.front.patches,
+          back: productViews.back.patches
+        }));
+
+        if (history.length > 30) {
+          history.shift();
+        }
+      }
+
+      function setSelected(patch) {
+        selectedPatch = patch;
+
+        const buttons = [
+          '.pc-rotate-left',
+          '.pc-rotate-right',
+          '.pc-remove'
+        ];
+
+        buttons.forEach(function (selector) {
+          const button = root.querySelector(selector);
+          if (button) button.disabled = !patch;
+        });
+
+        const label = root.querySelector('.pc-selected-label');
+
+        if (label) {
+          label.textContent = patch
+            ? 'Selected: ' + patch.title
+            : 'Select a patch to edit';
+        }
+
+        Object.keys(layers).forEach(function (view) {
+          layers[view].getChildren().forEach(function (node) {
+            if (node.name() === 'patch-image') {
+              node.opacity(node.getAttr('patchId') === (patch && patch.id) ? 0.8 : 1);
+            }
+          });
+
+          layers[view].batchDraw();
+        });
+      }
+
+      function createBackground(url) {
+        backgroundLayer.destroyChildren();
+
+        if (!url) {
+          backgroundLayer.draw();
+          return Promise.resolve();
+        }
+
+        return loadImage(url).then(function (image) {
+          const ratio = Math.min(
+            SIZE / image.width,
+            SIZE / image.height
+          );
+
+          const width = image.width * ratio;
+          const height = image.height * ratio;
+
+          backgroundNode = new Konva.Image({
+            image: image,
+            x: (SIZE - width) / 2,
+            y: (SIZE - height) / 2,
+            width: width,
+            height: height,
+            listening: false
+          });
+
+          backgroundLayer.add(backgroundNode);
+          backgroundLayer.draw();
+        });
+      }
+
+      function renderPatches(view) {
+        const layer = layers[view];
+
+        layer.destroyChildren();
+
+        productViews[view].patches.forEach(function (patch) {
+          loadImage(patch.image).then(function (image) {
+            if (!productViews[view].patches.some(function (item) {
+              return item.id === patch.id;
+            })) return;
+
+            const node = new Konva.Image({
+              image: image,
+              x: patch.x,
+              y: patch.y,
+              width: patch.width,
+              height: patch.height,
+              offsetX: patch.width / 2,
+              offsetY: patch.height / 2,
+              rotation: patch.rotation,
+              draggable: true,
+              name: 'patch-image',
+              patchId: patch.id,
+              dragBoundFunc: function (position) {
+                const halfW = patch.width / 2;
+                const halfH = patch.height / 2;
+
+                return {
+                  x: Math.max(
+                    halfW,
+                    Math.min(SIZE - halfW, position.x)
+                  ),
+                  y: Math.max(
+                    halfH,
+                    Math.min(SIZE - halfH, position.y)
+                  )
+                };
+              }
+            });
+
+            node.on('click tap', function () {
+              setSelected(patch);
+            });
+
+            node.on('dragstart', function () {
+              saveHistory();
+              setSelected(patch);
+            });
+
+            node.on('dragend', function () {
+              patch.x = node.x();
+              patch.y = node.y();
+            });
+
+            layer.add(node);
+            layer.batchDraw();
+          }).catch(function (error) {
+            console.error('Patch image loading error:', error);
+          });
+        });
+      }
+
+      function renderView() {
+        const view = activeView;
+
+        selectedPatch = null;
+        setSelected(null);
+
+        frontLayer.visible(view === 'front');
+        backLayer.visible(view === 'back');
+
+        createBackground(productViews[view].image).then(function () {
+          renderPatches(view);
+        });
+
+        root.querySelectorAll('.pc-view-btn').forEach(function (button) {
+          button.classList.toggle(
+            'active',
+            button.dataset.view === view
+          );
+        });
+      }
+
+      function addPatch(data, position) {
+        const view = activeView;
+
+        if (!data.image || !data.variant) return;
+
+        const patch = {
+          id: 'patch-' + Date.now() + '-' + Math.floor(Math.random() * 100000),
+          title: data.title,
+          image: data.image,
+          variant: data.variant,
+          price: Number(data.price || 0),
+          x: position ? position.x : SIZE / 2,
+          y: position ? position.y : SIZE / 2,
+          width: PATCH_SIZE,
+          height: PATCH_SIZE,
+          rotation: 0
+        };
+
+        saveHistory();
+
+        productViews[view].patches.push(patch);
+
+        renderPatches(view);
+        setSelected(patch);
+        updateTotal();
+      }
+
+      function removeSelected() {
+        if (!selectedPatch) return;
+
+        saveHistory();
+
+        productViews[activeView].patches =
+          productViews[activeView].patches.filter(function (patch) {
+            return patch.id !== selectedPatch.id;
+          });
+
+        setSelected(null);
+        renderPatches(activeView);
+        updateTotal();
+      }
+
+      function rotateSelected(degrees) {
+        if (!selectedPatch) return;
+
+        saveHistory();
+
+        selectedPatch.rotation =
+          (selectedPatch.rotation + degrees) % 360;
+
+        renderPatches(activeView);
+        setSelected(selectedPatch);
+      }
+
+      function getStagePosition(clientX, clientY) {
+        const rect = stageWrapper.getBoundingClientRect();
+
+        const screenX = (clientX - rect.left) * SIZE / rect.width;
+        const screenY = (clientY - rect.top) * SIZE / rect.height;
+
+        const stageX = (screenX - stage.x()) / zoom;
+        const stageY = (screenY - stage.y()) / zoom;
+
+        return {
+          x: Math.max(0, Math.min(SIZE, stageX)),
+          y: Math.max(0, Math.min(SIZE, stageY))
+        };
+      }
+
+      function applyZoom(value) {
+        zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, value));
+
+        stage.scale({
+          x: zoom,
+          y: zoom
+        });
+
+        stage.position({
+          x: (SIZE - SIZE * zoom) / 2,
+          y: (SIZE - SIZE * zoom) / 2
+        });
+
+        stage.batchDraw();
+      }
+
+      function updateTotal() {
+        const mainVariant = root.querySelector('.pc-main-variant');
+        let mainPrice = Number(root.dataset.mainPrice || 0);
+
+        if (mainVariant) {
+          const selectedOption = mainVariant.options[mainVariant.selectedIndex];
+          mainPrice = Number(selectedOption.dataset.price || 0);
+        }
+
+        let total = mainPrice;
+
+        ['front', 'back'].forEach(function (view) {
+          productViews[view].patches.forEach(function (patch) {
+            total += patch.price;
+          });
+        });
+
+        const formatted = new Intl.NumberFormat(
+          document.documentElement.lang || 'en-IN',
+          {
+            style: 'currency',
+            currency: '{{ cart.currency.iso_code | default: shop.currency }}'
+          }
+        ).format(total / 100);
+
+        const priceElement = root.querySelector('.pc-total-price');
+
+        if (priceElement) {
+          priceElement.textContent = formatted;
+        }
+      }
+
+      // PRODUCT SLIDER: DESKTOP DRAG
+
+      cards.forEach(function (card) {
+        card.addEventListener('dragstart', function (event) {
+          event.dataTransfer.setData(
+            'application/x-pc-patch',
+            JSON.stringify({
+              image: card.dataset.image,
+              title: card.dataset.title,
+              variant: card.dataset.variant,
+              price: card.dataset.price
+            })
+          );
+
+          event.dataTransfer.effectAllowed = 'copy';
+        });
+
+        card.addEventListener('click', function (event) {
+          if (event.target.closest('.pc-product-add')) return;
+
+          addPatch({
+            image: card.dataset.image,
+            title: card.dataset.title,
+            variant: card.dataset.variant,
+            price: card.dataset.price
+          });
+        });
+
+        const addButton = card.querySelector('.pc-product-add');
+
+        if (addButton) {
+          addButton.addEventListener('click', function () {
+            addPatch({
+              image: card.dataset.image,
+              title: card.dataset.title,
+              variant: card.dataset.variant,
+              price: card.dataset.price
+            });
+          });
+        }
+
+        // MOBILE TOUCH DRAG
+
+        let touchStart = null;
+        let touchMoved = false;
+
+        card.addEventListener('pointerdown', function (event) {
+          if (event.pointerType === 'mouse') return;
+
+          touchStart = {
+            x: event.clientX,
+            y: event.clientY,
+            data: {
+              image: card.dataset.image,
+              title: card.dataset.title,
+              variant: card.dataset.variant,
+              price: card.dataset.price
+            }
+          };
+
+          touchMoved = false;
+        });
+
+        card.addEventListener('pointermove', function (event) {
+          if (!touchStart || event.pointerType === 'mouse') return;
+
+          if (
+            Math.abs(event.clientX - touchStart.x) > 8 ||
+            Math.abs(event.clientY - touchStart.y) > 8
+          ) {
+            touchMoved = true;
+          }
+        });
+
+        card.addEventListener('pointerup', function (event) {
+          if (!touchStart || event.pointerType === 'mouse') return;
+
+          if (touchMoved) {
+            const rect = stageWrapper.getBoundingClientRect();
+
+            const insideStage =
+              event.clientX >= rect.left &&
+              event.clientX <= rect.right &&
+              event.clientY >= rect.top &&
+              event.clientY <= rect.bottom;
+
+            if (insideStage) {
+              addPatch(
+                touchStart.data,
+                getStagePosition(event.clientX, event.clientY)
+              );
+            }
+          }
+
+          touchStart = null;
+        });
+
+        card.addEventListener('pointercancel', function () {
+          touchStart = null;
+        });
+      });
+
+      // DESKTOP DROP
+
+      stageWrapper.addEventListener('dragover', function (event) {
+        event.preventDefault();
+      });
+
+      stageWrapper.addEventListener('drop', function (event) {
+        event.preventDefault();
+
+        const data = event.dataTransfer.getData('application/x-pc-patch');
+
+        if (!data) return;
+
+        try {
+          addPatch(
+            JSON.parse(data),
+            getStagePosition(event.clientX, event.clientY)
+          );
+        } catch (error) {
+          console.error('Invalid patch data:', error);
+        }
+      });
+
+      // ROTATION AND REMOVE
+
+      root.querySelector('.pc-rotate-left').addEventListener('click', function () {
+        rotateSelected(-15);
+      });
+
+      root.querySelector('.pc-rotate-right').addEventListener('click', function () {
+        rotateSelected(15);
+      });
+
+      root.querySelector('.pc-remove').addEventListener('click', removeSelected);
+
+      // VIEW SWITCH
+
+      root.querySelectorAll('.pc-view-btn').forEach(function (button) {
+        button.addEventListener('click', function () {
+          activeView = button.dataset.view;
+          renderView();
+        });
+      });
+
+      // ZOOM
+
+      root.querySelector('.pc-zoom-in').addEventListener('click', function () {
+        applyZoom(zoom + ZOOM_STEP);
+      });
+
+      root.querySelector('.pc-zoom-out').addEventListener('click', function () {
+        applyZoom(zoom - ZOOM_STEP);
+      });
+
+      root.querySelector('.pc-reset').addEventListener('click', function () {
+        applyZoom(1);
+      });
+
+      // UNDO
+
+      root.querySelector('.pc-undo').addEventListener('click', function () {
+        if (!history.length) return;
+
+        const previous = JSON.parse(history.pop());
+
+        productViews.front.patches = previous.front;
+        productViews.back.patches = previous.back;
+
+        setSelected(null);
+        renderPatches('front');
+        renderPatches('back');
+        updateTotal();
+      });
+
+      // GIFT NOTE
+
+      const giftCheckbox = root.querySelector('.pc-gift-checkbox');
+      const giftNote = root.querySelector('.pc-gift-note');
+
+      giftCheckbox.addEventListener('change', function () {
+        giftNote.hidden = !giftCheckbox.checked;
+      });
+
+      // MAIN VARIANT
+
+      const variantSelect = root.querySelector('.pc-main-variant');
+
+      if (variantSelect) {
+        variantSelect.addEventListener('change', function () {
+          const option = variantSelect.options[variantSelect.selectedIndex];
+          root.dataset.mainVariant = variantSelect.value;
+          root.dataset.mainPrice = option.dataset.price;
+          updateTotal();
+        });
+      }
+
+      // ADD ALL PRODUCTS TO SHOPIFY CART
+
+      root.querySelector('.pc-add-cart').addEventListener('click', async function () {
+        const button = root.querySelector('.pc-add-cart');
+        const message = root.querySelector('.pc-cart-message');
+
+        if (button.disabled) return;
+
+        button.disabled = true;
+        button.textContent = 'Adding...';
+        message.textContent = '';
+
+        const items = [];
+
+        const allPatches = [];
+
+        ['front', 'back'].forEach(function (view) {
+          productViews[view].patches.forEach(function (patch) {
+            allPatches.push({
+              id: patch.id,
+              title: patch.title,
+              variant: patch.variant,
+              view: view,
+              x: Math.round(patch.x),
+              y: Math.round(patch.y),
+              rotation: patch.rotation
+            });
+          });
+        });
+
+        const mainProperties = {
+          'Customization': allPatches.map(function (patch) {
+            return patch.title + ' (' + patch.view + ')';
+          }).join(', ')
+        };
+
+        if (giftCheckbox.checked && giftNote.value.trim()) {
+          mainProperties['Gift Note'] = giftNote.value.trim();
+        }
+
+        items.push({
+          id: Number(root.dataset.mainVariant),
+          quantity: 1,
+          properties: mainProperties
+        });
+
+        ['front', 'back'].forEach(function (view) {
+          productViews[view].patches.forEach(function (patch) {
+            items.push({
+              id: Number(patch.variant),
+              quantity: 1,
+              properties: {
+                'Attached to': root.dataset.mainProduct,
+                'View': view,
+                'Position X': String(Math.round(patch.x)),
+                'Position Y': String(Math.round(patch.y)),
+                'Rotation': patch.rotation + '°',
+                'Patch ID': patch.id
+              }
+            });
+          });
+        });
+
+        try {
+          const response = await fetch(
+            window.Shopify.routes.root + 'cart/add.js',
+            {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+              },
+              body: JSON.stringify({
+                items: items
+              })
+            }
+          );
+
+          const result = await response.json();
+
+          if (!response.ok) {
+            throw new Error(
+              result.description || result.message || 'Unable to add products.'
+            );
+          }
+
+          message.textContent = 'Products added successfully!';
+
+          window.location.href = window.Shopify.routes.root + 'cart';
+
+        } catch (error) {
+          console.error('Cart error:', error);
+          message.textContent = error.message || 'Something went wrong.';
+
+          button.disabled = false;
+          button.textContent = 'Add to Bag';
+        }
+      });
+
+      // INITIALIZE
+
+      createBackground(productViews.front.image).then(function () {
+        renderPatches('front');
+      });
+
+      updateTotal();
+      applyZoom(1);
+    }
+  });
+});
+
+{% endjavascript %}
