@@ -347,7 +347,7 @@
   document.querySelectorAll('[data-main-color-detector]').forEach(async (wrapper) => {
     const imageUrl = wrapper.dataset.image;
 
-    const output = wrapper.querySelector('.detected-main-color');
+    const output = document.querySelector('.detected-main-color');
 
     if (!imageUrl || !output) return;
 
