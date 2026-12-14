@@ -347,30 +347,33 @@
   document.querySelectorAll('[data-main-color-detector]').forEach(async (wrapper) => {
     const imageUrl = wrapper.dataset.image;
 
-    const output = wrapper.querySelector('.detected-main-color');
+    // Find all matching elements across the entire page
+    const outputs = document.querySelectorAll('.detected-main-color');
 
-    if (!imageUrl || !output) return;
+    if (!imageUrl || !outputs.length) return;
 
     try {
       const result = await detectProductMainColor(imageUrl);
 
-      // Show color name
-      output.textContent = result.name;
+      // Update all matching elements, inside and outside wrapper
+      outputs.forEach((output) => {
+        output.textContent = result.name;
+        output.style.backgroundColor = result.hex;
+        output.style.color = '#ffffff';
+      });
 
       // Save detected color
       wrapper.dataset.detectedColor = result.name;
       wrapper.dataset.detectedHex = result.hex;
 
-      // Display HEX code
       console.log('Main Color Name:', result.name);
       console.log('Main Color HEX:', result.hex);
-
-      // Optional color preview
-      output.style.backgroundColor = result.hex;
-      output.style.color = '#ffffff';
     } catch (error) {
       console.error('Color Detection Error:', error);
-      output.textContent = 'Unable to detect';
+
+      outputs.forEach((output) => {
+        output.textContent = 'Unable to detect';
+      });
     }
   });
 </script>
