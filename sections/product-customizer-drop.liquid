@@ -1,5 +1,5 @@
 {% liquid
-  assign main_product = product
+  assign main_product = section.settings.select_main_product
   assign selected_variant = main_product.selected_or_first_available_variant
   assign front_image = main_product.featured_image
 %}
@@ -595,7 +595,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
       if (!stageWrapper || !stageContainer) return;
 
-      const SIZE = 900;
+      const SIZE = 500;
       const PATCH_SIZE = 110;
       const MIN_ZOOM = 0.6;
       const MAX_ZOOM = 2.5;
