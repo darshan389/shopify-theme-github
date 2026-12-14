@@ -1599,7 +1599,7 @@
     }
   })(); {% endcomment %}
 
-  (function () {
+ (function () {
     const root = document.getElementById('circular-customizer-{{ section.id }}');
     if (!root || root.dataset.initialized === 'true') return;
 
@@ -1846,15 +1846,17 @@
           const finalX = CENTER - imageWidth / 2;
           const finalY = CENTER - imageHeight / 2;
 
-          // Animate only the main chair image. Product layers, drag/drop,
-          // zoom and stage interactions remain independent and unchanged.
+          // Animate only the main chair image from above the canvas into
+          // its final centered position. Keep it fully visible during motion.
+          // Product layers and all existing interactions remain independent.
+          const startY = finalY - Math.max(imageHeight, 180);
           const chairImage = new Konva.Image({
             image: img,
             x: finalX,
-            y: finalY - 150,
+            y: startY,
             width: imageWidth,
             height: imageHeight,
-            opacity: 0,
+            opacity: 1,
             listening: false
           });
 
@@ -1866,7 +1868,6 @@
 
           if (reduceMotion) {
             chairImage.position({ x: finalX, y: finalY });
-            chairImage.opacity(1);
             bgLayer.batchDraw();
             return;
           }
@@ -1875,12 +1876,10 @@
             node: chairImage,
             x: finalX,
             y: finalY,
-            opacity: 1,
-            duration: 1.35,
-            easing: Konva.Easings.EaseInOut,
+            duration: 1.6,
+            easing: Konva.Easings.EaseOut,
             onFinish: function() {
               chairImage.position({ x: finalX, y: finalY });
-              chairImage.opacity(1);
               bgLayer.batchDraw();
             }
           });
