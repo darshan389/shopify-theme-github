@@ -8,6 +8,7 @@
   <section
     id="product-customizer-{{ section.id }}"
     class="pc-builder"
+    data-currency="{{ cart.currency.iso_code | default: shop.currency }}"
     data-section-id="{{ section.id }}"
     data-main-product="{{ main_product.title | escape }}"
     data-main-variant="{{ selected_variant.id }}"
