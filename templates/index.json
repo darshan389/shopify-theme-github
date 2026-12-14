@@ -13,7 +13,7 @@
       "type": "product-customizer-drop",
       "name": "Product Customizer 2",
       "settings": {
-        "select_main_product": "bag-1",
+        "select_main_product": "co-ord-set-in-lemon-2",
         "back_image": "shopify://shop_images/muSDbH5Y.webp",
         "patch_collection": "summer-collection",
         "slider_heading": "More Patches"
