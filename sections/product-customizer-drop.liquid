@@ -151,7 +151,7 @@
   data-image="{{ main_product.featured_image | image_url: width: 800 }}"
 >
   <strong>Main Color:</strong>
-  {% comment %} <span class="detected-main-color">Detecting...</span> {% endcomment %}
+  <span class="detected-main-color">Detecting...</span>
 </div>
 <script>
   async function detectProductMainColor(imageUrl) {
@@ -347,7 +347,7 @@
   document.querySelectorAll('[data-main-color-detector]').forEach(async (wrapper) => {
     const imageUrl = wrapper.dataset.image;
 
-    const output = document.querySelector('.detected-main-color');
+    const output = wrapper.querySelector('.detected-main-color');
 
     if (!imageUrl || !output) return;
 
