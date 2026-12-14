@@ -1,4 +1,3 @@
-
 {% liquid
   assign main_product = product
   assign selected_variant = main_product.selected_or_first_available_variant
@@ -6,146 +5,143 @@
 %}
 
 {% if main_product != blank %}
-<section
-  id="product-customizer-{{ section.id }}"
-  class="pc-builder"
-  data-section-id="{{ section.id }}"
-  data-main-product="{{ main_product.title | escape }}"
-  data-main-variant="{{ selected_variant.id }}"
-  data-main-image="{{ front_image | image_url: width: 1600 }}"
-  data-back-image="{% if section.settings.back_image != blank %}{{ section.settings.back_image | image_url: width: 1600 }}{% endif %}"
-  data-main-price="{{ selected_variant.price }}"
->
-  <div class="pc-top">
+  <section
+    id="product-customizer-{{ section.id }}"
+    class="pc-builder"
+    data-section-id="{{ section.id }}"
+    data-main-product="{{ main_product.title | escape }}"
+    data-main-variant="{{ selected_variant.id }}"
+    data-main-image="{{ front_image | image_url: width: 1600 }}"
+    data-back-image="{% if section.settings.back_image != blank %}{{ section.settings.back_image | image_url: width: 1600 }}{% endif %}"
+    data-main-price="{{ selected_variant.price }}"
+  >
+    <div class="pc-top">
+      <!-- LEFT PRODUCT PANEL -->
+      <aside class="pc-sidebar">
+        <h3>{{ main_product.title }}</h3>
 
-    <!-- LEFT PRODUCT PANEL -->
-    <aside class="pc-sidebar">
-      <h3>{{ main_product.title }}</h3>
+        <div class="pc-sidebar-image">
+          <img src="{{ front_image | image_url: width: 400 }}" alt="{{ main_product.title | escape }}">
+        </div>
 
-      <div class="pc-sidebar-image">
-        <img src="{{ front_image | image_url: width: 400 }}" alt="{{ main_product.title | escape }}">
-      </div>
+        <div class="pc-gift">
+          <label>
+            <input type="checkbox" class="pc-gift-checkbox">
+            Add a Gift Note
+          </label>
 
-      <div class="pc-gift">
-        <label>
-          <input type="checkbox" class="pc-gift-checkbox">
-          Add a Gift Note
-        </label>
+          <textarea class="pc-gift-note" placeholder="Write your gift note" hidden></textarea>
+        </div>
 
-        <textarea class="pc-gift-note" placeholder="Write your gift note" hidden></textarea>
-      </div>
+        <div class="pc-price-row">
+          <span>Your Order</span>
+          <strong class="pc-total-price">{{ selected_variant.price | money }}</strong>
+        </div>
 
-      <div class="pc-price-row">
-        <span>Your Order</span>
-        <strong class="pc-total-price">{{ selected_variant.price | money }}</strong>
-      </div>
+        {% if main_product.variants.size > 1 %}
+          <label class="pc-variant-label" for="pc-main-variant-{{ section.id }}">Select Variant</label>
+          <select id="pc-main-variant-{{ section.id }}" class="pc-main-variant">
+            {% for variant in main_product.variants %}
+              <option
+                value="{{ variant.id }}"
+                data-price="{{ variant.price }}"
+                {% if variant.id == selected_variant.id %}
+                  selected
+                {% endif %}
+                {% unless variant.available %}
+                  disabled
+                {% endunless %}
+              >
+                {{ variant.title -}}
+                {%- unless variant.available %} - Sold Out{% endunless %}
+              </option>
+            {% endfor %}
+          </select>
+        {% endif %}
 
-      {% if main_product.variants.size > 1 %}
-        <label class="pc-variant-label" for="pc-main-variant-{{ section.id }}">Select Variant</label>
-        <select id="pc-main-variant-{{ section.id }}" class="pc-main-variant">
-          {% for variant in main_product.variants %}
-            <option
-              value="{{ variant.id }}"
-              data-price="{{ variant.price }}"
-              {% if variant.id == selected_variant.id %}selected{% endif %}
-              {% unless variant.available %}disabled{% endunless %}
-            >
-              {{ variant.title }}{% unless variant.available %} - Sold Out{% endunless %}
-            </option>
-          {% endfor %}
-        </select>
-      {% endif %}
+        <button type="button" class="pc-add-cart">Add to Bag</button>
 
-      <button type="button" class="pc-add-cart">
-        Add to Bag
-      </button>
+        <p class="pc-cart-message" aria-live="polite"></p>
+      </aside>
 
-      <p class="pc-cart-message" aria-live="polite"></p>
-    </aside>
+      <!-- MAIN KONVA AREA -->
+      <div class="pc-workspace">
+        <div class="pc-toolbar">
+          <button type="button" class="pc-zoom-in" aria-label="Zoom in">＋</button>
+          <button type="button" class="pc-zoom-out" aria-label="Zoom out">－</button>
+          <button type="button" class="pc-undo" aria-label="Undo">↶</button>
+          <button type="button" class="pc-reset" aria-label="Reset view">Reset</button>
+        </div>
 
-    <!-- MAIN KONVA AREA -->
-    <div class="pc-workspace">
-
-      <div class="pc-toolbar">
-        <button type="button" class="pc-zoom-in" aria-label="Zoom in">＋</button>
-        <button type="button" class="pc-zoom-out" aria-label="Zoom out">－</button>
-        <button type="button" class="pc-undo" aria-label="Undo">↶</button>
-        <button type="button" class="pc-reset" aria-label="Reset view">Reset</button>
-      </div>
-
-      <div class="pc-view-switch">
-        <button type="button" class="pc-view-btn active" data-view="front">
-          <span>Front</span>
-          <img src="{{ front_image | image_url: width: 150 }}" alt="Front">
-        </button>
-
-        {% if section.settings.back_image != blank %}
-          <button type="button" class="pc-view-btn" data-view="back">
-            <span>Back</span>
-            <img src="{{ section.settings.back_image | image_url: width: 150 }}" alt="Back">
+        <div class="pc-view-switch">
+          <button type="button" class="pc-view-btn active" data-view="front">
+            <span>Front</span>
+            <img src="{{ front_image | image_url: width: 150 }}" alt="Front">
           </button>
+
+          {% if section.settings.back_image != blank %}
+            <button type="button" class="pc-view-btn" data-view="back">
+              <span>Back</span>
+              <img src="{{ section.settings.back_image | image_url: width: 150 }}" alt="Back">
+            </button>
+          {% endif %}
+        </div>
+
+        <div class="pc-stage-wrapper">
+          <div class="pc-stage" aria-label="Product customization canvas"></div>
+        </div>
+
+        <div class="pc-selected-tools">
+          <span class="pc-selected-label">Select a patch to edit</span>
+          <button type="button" class="pc-rotate-left" disabled>↶ Rotate</button>
+          <button type="button" class="pc-rotate-right" disabled>Rotate ↷</button>
+          <button type="button" class="pc-remove" disabled>Remove</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM PRODUCT SLIDER -->
+    <div class="pc-products-section">
+      <div class="pc-products-heading">
+        <h3>{{ section.settings.slider_heading }}</h3>
+        <p>Drag patches onto your product to customize it.</p>
+      </div>
+
+      <div class="pc-products-slider">
+        {% if section.settings.patch_collection != blank %}
+          {% for patch in section.settings.patch_collection.products limit: 50 %}
+            {% assign patch_variant = patch.selected_or_first_available_variant %}
+
+            {% if patch_variant.available and patch.featured_image != blank %}
+              <div
+                class="pc-product-card"
+                draggable="true"
+                data-image="{{ patch.featured_image | image_url: width: 600 }}"
+                data-title="{{ patch.title | escape }}"
+                data-variant="{{ patch_variant.id }}"
+                data-price="{{ patch_variant.price }}"
+                data-product-id="{{ patch.id }}"
+                data-handle="{{ patch.handle }}"
+              >
+                <button type="button" class="pc-product-add" aria-label="Add {{ patch.title | escape }}">+</button>
+
+                <img
+                  src="{{ patch.featured_image | image_url: width: 300 }}"
+                  alt="{{ patch.title | escape }}"
+                  loading="lazy"
+                >
+
+                <span class="pc-product-title">{{ patch.title }}</span>
+                <span class="pc-product-price">{{ patch.price | money }}</span>
+              </div>
+            {% endif %}
+          {% endfor %}
+        {% else %}
+          <p>Please select a patch collection in section settings.</p>
         {% endif %}
       </div>
-
-      <div class="pc-stage-wrapper">
-        <div class="pc-stage" aria-label="Product customization canvas"></div>
-      </div>
-
-      <div class="pc-selected-tools">
-        <span class="pc-selected-label">Select a patch to edit</span>
-        <button type="button" class="pc-rotate-left" disabled>↶ Rotate</button>
-        <button type="button" class="pc-rotate-right" disabled>Rotate ↷</button>
-        <button type="button" class="pc-remove" disabled>Remove</button>
-      </div>
-
     </div>
-  </div>
-
-  <!-- BOTTOM PRODUCT SLIDER -->
-  <div class="pc-products-section">
-    <div class="pc-products-heading">
-      <h3>{{ section.settings.slider_heading }}</h3>
-      <p>Drag patches onto your product to customize it.</p>
-    </div>
-
-    <div class="pc-products-slider">
-      {% if section.settings.patch_collection != blank %}
-        {% for patch in section.settings.patch_collection.products limit: 50 %}
-          {% assign patch_variant = patch.selected_or_first_available_variant %}
-
-          {% if patch_variant.available and patch.featured_image != blank %}
-            <div
-              class="pc-product-card"
-              draggable="true"
-              data-image="{{ patch.featured_image | image_url: width: 600 }}"
-              data-title="{{ patch.title | escape }}"
-              data-variant="{{ patch_variant.id }}"
-              data-price="{{ patch_variant.price }}"
-              data-product-id="{{ patch.id }}"
-              data-handle="{{ patch.handle }}"
-            >
-              <button type="button" class="pc-product-add" aria-label="Add {{ patch.title | escape }}">
-                +
-              </button>
-
-              <img
-                src="{{ patch.featured_image | image_url: width: 300 }}"
-                alt="{{ patch.title | escape }}"
-                loading="lazy"
-              >
-
-              <span class="pc-product-title">{{ patch.title }}</span>
-              <span class="pc-product-price">{{ patch.price | money }}</span>
-            </div>
-          {% endif %}
-        {% endfor %}
-      {% else %}
-        <p>Please select a patch collection in section settings.</p>
-      {% endif %}
-    </div>
-  </div>
-
-</section>
+  </section>
 {% endif %}
 
 {% schema %}
@@ -176,3 +172,374 @@
   ]
 }
 {% endschema %}
+
+<style>
+  .pc-builder {
+    width: 100%;
+    background: #f1f1f1;
+    color: #171717;
+    font-family: inherit;
+    overflow: hidden;
+  }
+
+  .pc-builder * {
+    box-sizing: border-box;
+  }
+
+  .pc-top {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: 30px;
+    padding: 30px;
+    min-height: 650px;
+  }
+
+  /* LEFT PANEL */
+
+  .pc-sidebar {
+    align-self: start;
+    background: #fff;
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 5px 25px rgba(0,0,0,.07);
+  }
+
+  .pc-sidebar h3 {
+    font-size: 18px;
+    margin: 0 0 15px;
+  }
+
+  .pc-sidebar-image img {
+    width: 100%;
+    height: 115px;
+    object-fit: contain;
+  }
+
+  .pc-gift {
+    margin: 15px 0;
+    font-size: 14px;
+  }
+
+  .pc-gift label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pc-gift-note {
+    width: 100%;
+    min-height: 70px;
+    margin-top: 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+  }
+
+  .pc-price-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 14px;
+    margin: 20px 0;
+  }
+
+  .pc-variant-label {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 6px;
+  }
+
+  .pc-main-variant {
+    width: 100%;
+    padding: 11px;
+    margin-bottom: 14px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: white;
+  }
+
+  .pc-add-cart {
+    width: 100%;
+    padding: 14px;
+    border: 0;
+    border-radius: 30px;
+    color: white;
+    background: #080808;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .pc-add-cart:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+  }
+
+  .pc-cart-message {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  /* WORKSPACE */
+
+  .pc-workspace {
+    position: relative;
+    min-width: 0;
+    min-height: 570px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .pc-stage-wrapper {
+    width: min(100%, 650px);
+    aspect-ratio: 1;
+    background: white;
+    overflow: hidden;
+    touch-action: none;
+    position: relative;
+  }
+
+  .pc-stage,
+  .pc-stage .konvajs-content {
+    width: 100%;
+    height: 100%;
+  }
+
+  .pc-stage canvas {
+    display: block;
+  }
+
+  .pc-toolbar {
+    position: absolute;
+    right: 12px;
+    top: 15px;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .pc-toolbar button {
+    width: 38px;
+    height: 38px;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+    font-size: 22px;
+    cursor: pointer;
+  }
+
+  .pc-toolbar .pc-reset {
+    font-size: 12px;
+  }
+
+  .pc-view-switch {
+    position: absolute;
+    top: 15px;
+    right: 65px;
+    z-index: 5;
+    display: flex;
+    gap: 8px;
+  }
+
+  .pc-view-btn {
+    width: 76px;
+    min-height: 90px;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    padding: 7px;
+    cursor: pointer;
+  }
+
+  .pc-view-btn.active {
+    outline: 3px solid #d64c82;
+  }
+
+  .pc-view-btn span {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 5px;
+  }
+
+  .pc-view-btn img {
+    width: 100%;
+    height: 48px;
+    object-fit: contain;
+  }
+
+  .pc-selected-tools {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 7px;
+    width: 100%;
+    z-index: 5;
+  }
+
+  .pc-selected-tools button {
+    border: 1px solid #ddd;
+    background: white;
+    border-radius: 20px;
+    padding: 8px 13px;
+    cursor: pointer;
+    font-size: 12px;
+  }
+
+  .pc-selected-tools button:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+  }
+
+  .pc-selected-label {
+    width: 100%;
+    text-align: center;
+    font-size: 12px;
+  }
+
+  /* PRODUCT SLIDER */
+
+  .pc-products-section {
+    background: #fff;
+    padding: 20px;
+    border-radius: 20px 20px 0 0;
+  }
+
+  .pc-products-heading {
+    text-align: center;
+    margin-bottom: 18px;
+  }
+
+  .pc-products-heading h3 {
+    font-size: 19px;
+    margin: 0 0 5px;
+  }
+
+  .pc-products-heading p {
+    font-size: 13px;
+    margin: 0;
+    color: #777;
+  }
+
+  .pc-products-slider {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    padding: 5px 2px 15px;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+  }
+
+  .pc-product-card {
+    flex: 0 0 125px;
+    min-width: 0;
+    height: 140px;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    cursor: grab;
+    scroll-snap-align: start;
+    background: white;
+    user-select: none;
+  }
+
+  .pc-product-card:active {
+    cursor: grabbing;
+  }
+
+  .pc-product-card img {
+    width: 75px;
+    height: 75px;
+    object-fit: contain;
+    pointer-events: none;
+  }
+
+  .pc-product-add {
+    position: absolute;
+    right: 7px;
+    top: 5px;
+    border: 0;
+    background: white;
+    font-size: 21px;
+    cursor: pointer;
+    z-index: 2;
+  }
+
+  .pc-product-title {
+    width: 100%;
+    font-size: 11px;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .pc-product-price {
+    font-size: 11px;
+    margin-top: 3px;
+  }
+
+  @media(max-width: 767px) {
+    .pc-top {
+      display: flex;
+      flex-direction: column-reverse;
+      padding: 12px;
+      gap: 15px;
+    }
+
+    .pc-workspace {
+      width: 100%;
+      min-height: auto;
+      padding-top: 80px;
+      padding-bottom: 75px;
+    }
+
+    .pc-stage-wrapper {
+      width: 100%;
+    }
+
+    .pc-view-switch {
+      top: 0;
+      right: 0;
+    }
+
+    .pc-toolbar {
+      top: 0;
+      left: 0;
+      right: auto;
+      flex-direction: row;
+    }
+
+    .pc-toolbar button {
+      width: 34px;
+      height: 34px;
+    }
+
+    .pc-sidebar {
+      width: 100%;
+    }
+
+    .pc-products-section {
+      padding: 15px 10px;
+    }
+
+    .pc-product-card {
+      flex-basis: 105px;
+      height: 125px;
+    }
+
+    .pc-product-card img {
+      width: 65px;
+      height: 65px;
+    }
+  }
+</style>
