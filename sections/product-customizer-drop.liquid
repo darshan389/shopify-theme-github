@@ -357,14 +357,14 @@
 
       // Update all matching elements, inside and outside wrapper
       outputs.forEach((output) => {
-        output.textContent = result.name;
+        {% comment %} output.textContent = result.name; {% endcomment %}
         output.style.backgroundColor = result.hex;
         output.style.color = '#ffffff';
       });
 
       // Save detected color
-      wrapper.dataset.detectedColor = result.name;
-      wrapper.dataset.detectedHex = result.hex;
+      {% comment %} wrapper.dataset.detectedColor = result.name; {% endcomment %}
+      {% comment %} wrapper.dataset.detectedHex = result.hex; {% endcomment %}
 
       console.log('Main Color Name:', result.name);
       console.log('Main Color HEX:', result.hex);
