@@ -9,6 +9,15 @@
  */
 {
   "sections": {
+    "product_customizer_drop_ExQn7Y": {
+      "type": "product-customizer-drop",
+      "name": "Product Customizer 2",
+      "settings": {
+        "back_image": "shopify://shop_images/muSDbH5Y.webp",
+        "patch_collection": "summer-collection",
+        "slider_heading": "More Patches"
+      }
+    },
     "product_customizer_PCDj37": {
       "type": "product-customizer",
       "name": "Product Customize",
@@ -374,6 +383,7 @@
     }
   },
   "order": [
+    "product_customizer_drop_ExQn7Y",
     "product_customizer_PCDj37",
     "hero_banner_JNcECA",
     "featured_collection_NCKLWq",
