@@ -13,7 +13,7 @@
       "type": "product-customizer-drop",
       "name": "Product Customizer 2",
       "settings": {
-        "select_main_product": "roadmap-toy-storage-bag",
+        "select_main_product": "playmat-toy-basket-zoo",
         "back_image": "shopify://shop_images/muSDbH5Y.webp",
         "patch_collection": "summer-collection",
         "slider_heading": "More Patches"
