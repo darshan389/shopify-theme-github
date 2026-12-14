@@ -166,7 +166,8 @@
             willReadFrequently: true,
           });
 
-          const maxSize = 120;
+          const maxSize = 150;
+
           const scale = Math.min(maxSize / image.width, maxSize / image.height, 1);
 
           canvas.width = Math.round(image.width * scale);
@@ -176,8 +177,9 @@
 
           const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
 
-          const colors = {};
+          const colorGroups = {};
 
+          // Read image pixels
           for (let i = 0; i < imageData.length; i += 16) {
             const r = imageData[i];
             const g = imageData[i + 1];
@@ -186,46 +188,156 @@
 
             if (alpha < 200) continue;
 
-            // Ignore near-white background pixels
-            if (r > 235 && g > 235 && b > 235) continue;
-
-            let color = '';
-
             const max = Math.max(r, g, b);
             const min = Math.min(r, g, b);
+            const delta = max - min;
 
+            // Ignore pure white / near-white background
+            if (r > 235 && g > 235 && b > 235) {
+              continue;
+            }
+
+            // Calculate saturation
+            const saturation = max === 0 ? 0 : delta / max;
+
+            // Calculate hue
+            let hue = 0;
+
+            if (delta !== 0) {
+              if (max === r) {
+                hue = 60 * (((g - b) / delta) % 6);
+              } else if (max === g) {
+                hue = 60 * ((b - r) / delta + 2);
+              } else {
+                hue = 60 * ((r - g) / delta + 4);
+              }
+            }
+
+            if (hue < 0) hue += 360;
+
+            let colorType = '';
+
+            // Detect black
             if (max < 65) {
-              color = 'Black';
-            } else if (max - min < 22) {
-              color = max > 190 ? 'White' : 'Gray';
-            } else if (r > g * 1.25 && r > b * 1.25) {
-              color = 'Red';
-            } else if (g > r * 1.2 && g > b * 1.15) {
-              color = 'Green';
-            } else if (b > r * 1.2 && b > g * 1.1) {
-              color = 'Blue';
-            } else if (r > 150 && g > 100 && b < 100) {
-              color = 'Orange';
-            } else if (r > 120 && g > 100 && b < 90) {
-              color = 'Brown';
-            } else {
-              color = 'Other';
+              colorType = 'Black';
             }
 
-            if (color !== 'Other') {
-              colors[color] = (colors[color] || 0) + 1;
+            // Detect white and gray
+            else if (saturation < 0.08) {
+              colorType = max > 190 ? 'White' : 'Gray';
             }
+
+            // Detect red
+            else if (hue < 15 || hue >= 345) {
+              colorType = 'Red';
+            }
+
+            // Detect orange
+            else if (hue >= 15 && hue < 45) {
+              colorType = 'Orange';
+            }
+
+            // Detect yellow
+            else if (hue >= 45 && hue < 70) {
+              colorType = 'Yellow';
+            }
+
+            // Detect green
+            else if (hue >= 70 && hue < 165) {
+              colorType = 'Green';
+            }
+
+            // Detect cyan
+            else if (hue >= 165 && hue < 190) {
+              colorType = 'Cyan';
+            }
+
+            // Detect blue including light blue
+            else if (hue >= 190 && hue <= 255) {
+              colorType = 'Blue';
+            }
+
+            // Detect purple
+            else if (hue > 255 && hue < 300) {
+              colorType = 'Purple';
+            }
+
+            // Detect pink
+            else if (hue >= 300 && hue < 345) {
+              colorType = 'Pink';
+            }
+
+            if (!colorType) continue;
+
+            // Ignore very low saturation colored noise
+            if (colorType !== 'Black' && colorType !== 'White' && colorType !== 'Gray' && saturation < 0.08) {
+              continue;
+            }
+
+            // Group similar RGB colors
+            const bucketR = Math.round(r / 16);
+            const bucketG = Math.round(g / 16);
+            const bucketB = Math.round(b / 16);
+
+            const key = `${colorType}_${bucketR}_${bucketG}_${bucketB}`;
+
+            if (!colorGroups[key]) {
+              colorGroups[key] = {
+                name: colorType,
+                r: 0,
+                g: 0,
+                b: 0,
+                count: 0,
+              };
+            }
+
+            colorGroups[key].r += r;
+            colorGroups[key].g += g;
+            colorGroups[key].b += b;
+            colorGroups[key].count++;
           }
 
-          const mainColor = Object.entries(colors).sort((a, b) => b[1] - a[1])[0];
+          const groups = Object.values(colorGroups);
 
-          resolve(mainColor ? mainColor[0] : 'Not detected');
+          if (!groups.length) {
+            resolve({
+              name: 'Not detected',
+              hex: '#000000',
+            });
+            return;
+          }
+
+          // Prefer actual colored pixels over neutral backgrounds.
+          // Black remains eligible for black products.
+          const coloredGroups = groups.filter((group) => !['White', 'Gray'].includes(group.name));
+
+          const selectedGroups = coloredGroups.length ? coloredGroups : groups;
+
+          // Find the most dominant color group
+          const mainColor = selectedGroups.sort((a, b) => b.count - a.count)[0];
+
+          // Calculate average RGB
+          const avgR = Math.round(mainColor.r / mainColor.count);
+          const avgG = Math.round(mainColor.g / mainColor.count);
+          const avgB = Math.round(mainColor.b / mainColor.count);
+
+          // Convert RGB to HEX
+          const toHex = (value) => value.toString(16).padStart(2, '0');
+
+          const hexColor = '#' + toHex(avgR) + toHex(avgG) + toHex(avgB);
+
+          resolve({
+            name: mainColor.name,
+            hex: hexColor,
+          });
         } catch (error) {
           reject(error);
         }
       };
 
-      image.onerror = () => reject(new Error('Unable to load product image.'));
+      image.onerror = () => {
+        reject(new Error('Unable to load product image.'));
+      };
 
       image.src = imageUrl;
     });
@@ -234,16 +346,28 @@
   // Detect main color for product images
   document.querySelectorAll('[data-main-color-detector]').forEach(async (wrapper) => {
     const imageUrl = wrapper.dataset.image;
+
     const output = wrapper.querySelector('.detected-main-color');
 
     if (!imageUrl || !output) return;
 
     try {
-      const mainColor = await detectProductMainColor(imageUrl);
-      output.textContent = mainColor;
-      wrapper.dataset.detectedColor = mainColor;
+      const result = await detectProductMainColor(imageUrl);
 
-      console.log('Detected Product Main Color:', mainColor);
+      // Show color name
+      output.textContent = result.name;
+
+      // Save detected color
+      wrapper.dataset.detectedColor = result.name;
+      wrapper.dataset.detectedHex = result.hex;
+
+      // Display HEX code
+      console.log('Main Color Name:', result.name);
+      console.log('Main Color HEX:', result.hex);
+
+      // Optional color preview
+      output.style.backgroundColor = result.hex;
+      output.style.color = '#ffffff';
     } catch (error) {
       console.error('Color Detection Error:', error);
       output.textContent = 'Unable to detect';
