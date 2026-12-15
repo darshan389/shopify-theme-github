@@ -1954,323 +1954,290 @@
 {% endschema %}
 
 
-<script>
 
-document.addEventListener("DOMContentLoaded", function () {
-
-  const canvas = document.getElementById("goldChainCanvas");
-  const ctx = canvas.getContext("2d");
-
-  const particleCount = 100;
-
-  const gravity = 0.45;
-  const damping = 0.992;
-  const iterations = 12;
-
-  let particles = [];
-
-  let width;
-  let height;
-
-  let anchorY;
-  let leftX;
-  let rightX;
-
-  let restLength;
-
-  let animationStarted = false;
-  let settledFrames = 0;
-
-  // Canvas setup
-  function resizeCanvas() {
-
-    const dpr = window.devicePixelRatio || 1;
-
-    width = canvas.clientWidth;
-    height = canvas.clientHeight;
-
-    canvas.width = width * dpr;
-    canvas.height = height * dpr;
-
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    initializeChain();
+<div class="gold-chain-animation">
+    <canvas id="goldChainCanvas"></canvas>
+  </div>
+<style>
+  .gold-chain-animation {
+    width: 100%;
+    height: 600px;
+    position: relative;
+    overflow: hidden;
+    background: #f5f3ef;
   }
 
-  // Initialize straight chain
-  function initializeChain() {
+  #goldChainCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
 
-    particles = [];
+  @media (max-width: 767px) {
+    .gold-chain-animation {
+      height: 480px;
+    }
+  }
+</style>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const canvas = document.getElementById('goldChainCanvas');
+    const ctx = canvas.getContext('2d');
 
-    leftX = width * 0.08;
-    rightX = width * 0.92;
+    const particleCount = 100;
 
-    anchorY = height * 0.20;
+    const gravity = 0.45;
+    const damping = 0.992;
+    const iterations = 12;
 
-    const distance = rightX - leftX;
+    let particles = [];
 
-    const spacing = distance / (particleCount - 1);
+    let width;
+    let height;
 
-    // IMPORTANT: Extra chain length creates natural U shape
-    restLength = spacing * 1.22;
+    let anchorY;
+    let leftX;
+    let rightX;
 
-    for (let i = 0; i < particleCount; i++) {
+    let restLength;
 
-      const t = i / (particleCount - 1);
+    let animationStarted = false;
+    let settledFrames = 0;
 
-      const x = leftX + distance * t;
+    // Canvas setup
+    function resizeCanvas() {
+      const dpr = window.devicePixelRatio || 1;
 
-      particles.push({
+      width = canvas.clientWidth;
+      height = canvas.clientHeight;
 
-        x: x,
-        y: anchorY,
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
 
-        oldX: x,
-        oldY: anchorY,
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        pinned: i === 0 || i === particleCount - 1
-
-      });
-
+      initializeChain();
     }
 
-    settledFrames = 0;
-    animationStarted = true;
-  }
+    // Initialize straight chain
+    function initializeChain() {
+      particles = [];
 
-  // Keep both ends fixed
-  function pinEndpoints() {
+      leftX = width * 0.08;
+      rightX = width * 0.92;
 
-    particles[0].x = leftX;
-    particles[0].y = anchorY;
+      anchorY = height * 0.2;
 
-    particles[particles.length - 1].x = rightX;
-    particles[particles.length - 1].y = anchorY;
+      const distance = rightX - leftX;
 
-  }
+      const spacing = distance / (particleCount - 1);
 
-  // Physics constraints
-  function solveConstraints() {
+      // IMPORTANT: Extra chain length creates natural U shape
+      restLength = spacing * 1.22;
 
-    for (let j = 0; j < iterations; j++) {
+      for (let i = 0; i < particleCount; i++) {
+        const t = i / (particleCount - 1);
 
-      pinEndpoints();
+        const x = leftX + distance * t;
 
-      for (let i = 0; i < particles.length - 1; i++) {
+        particles.push({
+          x: x,
+          y: anchorY,
 
-        const p1 = particles[i];
-        const p2 = particles[i + 1];
+          oldX: x,
+          oldY: anchorY,
 
-        const dx = p2.x - p1.x;
-        const dy = p2.y - p1.y;
-
-        const distance = Math.sqrt(dx * dx + dy * dy);
-
-        if (distance === 0) continue;
-
-        const difference = (distance - restLength) / distance;
-
-        const offsetX = dx * difference * 0.5;
-        const offsetY = dy * difference * 0.5;
-
-        if (!p1.pinned) {
-
-          p1.x += offsetX;
-          p1.y += offsetY;
-
-        }
-
-        if (!p2.pinned) {
-
-          p2.x -= offsetX;
-          p2.y -= offsetY;
-
-        }
-
+          pinned: i === 0 || i === particleCount - 1,
+        });
       }
 
-      pinEndpoints();
-
-    }
-
-  }
-
-  // Update gravity and movement
-  function updatePhysics() {
-
-    if (!animationStarted) return;
-
-    let totalMovement = 0;
-
-    particles.forEach(p => {
-
-      if (p.pinned) return;
-
-      const velocityX = (p.x - p.oldX) * damping;
-      const velocityY = (p.y - p.oldY) * damping;
-
-      p.oldX = p.x;
-      p.oldY = p.y;
-
-      p.x += velocityX;
-      p.y += velocityY + gravity;
-
-      totalMovement += Math.abs(velocityX) +
-                       Math.abs(velocityY);
-
-    });
-
-    solveConstraints();
-
-    // Automatically stop when chain settles
-    if (totalMovement < 0.15) {
-      settledFrames++;
-    } else {
       settledFrames = 0;
+      animationStarted = true;
     }
 
-    if (settledFrames > 90) {
+    // Keep both ends fixed
+    function pinEndpoints() {
+      particles[0].x = leftX;
+      particles[0].y = anchorY;
 
-      particles.forEach(p => {
+      particles[particles.length - 1].x = rightX;
+      particles[particles.length - 1].y = anchorY;
+    }
+
+    // Physics constraints
+    function solveConstraints() {
+      for (let j = 0; j < iterations; j++) {
+        pinEndpoints();
+
+        for (let i = 0; i < particles.length - 1; i++) {
+          const p1 = particles[i];
+          const p2 = particles[i + 1];
+
+          const dx = p2.x - p1.x;
+          const dy = p2.y - p1.y;
+
+          const distance = Math.sqrt(dx * dx + dy * dy);
+
+          if (distance === 0) continue;
+
+          const difference = (distance - restLength) / distance;
+
+          const offsetX = dx * difference * 0.5;
+          const offsetY = dy * difference * 0.5;
+
+          if (!p1.pinned) {
+            p1.x += offsetX;
+            p1.y += offsetY;
+          }
+
+          if (!p2.pinned) {
+            p2.x -= offsetX;
+            p2.y -= offsetY;
+          }
+        }
+
+        pinEndpoints();
+      }
+    }
+
+    // Update gravity and movement
+    function updatePhysics() {
+      if (!animationStarted) return;
+
+      let totalMovement = 0;
+
+      particles.forEach((p) => {
+        if (p.pinned) return;
+
+        const velocityX = (p.x - p.oldX) * damping;
+        const velocityY = (p.y - p.oldY) * damping;
 
         p.oldX = p.x;
         p.oldY = p.y;
 
+        p.x += velocityX;
+        p.y += velocityY + gravity;
+
+        totalMovement += Math.abs(velocityX) + Math.abs(velocityY);
       });
 
-      animationStarted = false;
+      solveConstraints();
+
+      // Automatically stop when chain settles
+      if (totalMovement < 0.15) {
+        settledFrames++;
+      } else {
+        settledFrames = 0;
+      }
+
+      if (settledFrames > 90) {
+        particles.forEach((p) => {
+          p.oldX = p.x;
+          p.oldY = p.y;
+        });
+
+        animationStarted = false;
+      }
     }
 
-  }
+    // Draw gold chain
+    function drawChain() {
+      const gradient = ctx.createLinearGradient(0, anchorY - 10, 0, height);
 
-  // Draw gold chain
-  function drawChain() {
+      gradient.addColorStop(0, '#fff5ad');
+      gradient.addColorStop(0.25, '#ffdc52');
+      gradient.addColorStop(0.5, '#bd8110');
+      gradient.addColorStop(0.75, '#ffdb62');
+      gradient.addColorStop(1, '#a86b00');
 
-    const gradient = ctx.createLinearGradient(
-      0,
-      anchorY - 10,
-      0,
-      height
-    );
-
-    gradient.addColorStop(0, "#fff5ad");
-    gradient.addColorStop(0.25, "#ffdc52");
-    gradient.addColorStop(0.5, "#bd8110");
-    gradient.addColorStop(0.75, "#ffdb62");
-    gradient.addColorStop(1, "#a86b00");
-
-    // Shadow
-    ctx.beginPath();
-
-    particles.forEach((p, i) => {
-
-      if (i === 0) {
-        ctx.moveTo(p.x + 2, p.y + 4);
-      } else {
-        ctx.lineTo(p.x + 2, p.y + 4);
-      }
-
-    });
-
-    ctx.strokeStyle = "rgba(0,0,0,0.15)";
-    ctx.lineWidth = 10;
-    ctx.lineCap = "round";
-    ctx.stroke();
-
-    // Dark gold base
-    ctx.beginPath();
-
-    particles.forEach((p, i) => {
-
-      if (i === 0) {
-        ctx.moveTo(p.x, p.y);
-      } else {
-        ctx.lineTo(p.x, p.y);
-      }
-
-    });
-
-    ctx.strokeStyle = "#805000";
-    ctx.lineWidth = 8;
-    ctx.stroke();
-
-    // Main gold chain
-    ctx.beginPath();
-
-    particles.forEach((p, i) => {
-
-      if (i === 0) {
-        ctx.moveTo(p.x, p.y);
-      } else {
-        ctx.lineTo(p.x, p.y);
-      }
-
-    });
-
-    ctx.strokeStyle = gradient;
-    ctx.lineWidth = 5;
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-    ctx.stroke();
-
-    // Individual gold links
-    for (let i = 0; i < particles.length - 1; i += 2) {
-
-      const p = particles[i];
-      const next = particles[i + 1];
-
-      const angle = Math.atan2(
-        next.y - p.y,
-        next.x - p.x
-      );
-
-      ctx.save();
-
-      ctx.translate(p.x, p.y);
-      ctx.rotate(angle);
-
+      // Shadow
       ctx.beginPath();
 
-      ctx.ellipse(
-        0,
-        0,
-        5,
-        3,
-        0,
-        0,
-        Math.PI * 2
-      );
+      particles.forEach((p, i) => {
+        if (i === 0) {
+          ctx.moveTo(p.x + 2, p.y + 4);
+        } else {
+          ctx.lineTo(p.x + 2, p.y + 4);
+        }
+      });
 
-      ctx.strokeStyle = "#fff0a0";
-      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = 'rgba(0,0,0,0.15)';
+      ctx.lineWidth = 10;
+      ctx.lineCap = 'round';
       ctx.stroke();
 
-      ctx.restore();
+      // Dark gold base
+      ctx.beginPath();
 
+      particles.forEach((p, i) => {
+        if (i === 0) {
+          ctx.moveTo(p.x, p.y);
+        } else {
+          ctx.lineTo(p.x, p.y);
+        }
+      });
+
+      ctx.strokeStyle = '#805000';
+      ctx.lineWidth = 8;
+      ctx.stroke();
+
+      // Main gold chain
+      ctx.beginPath();
+
+      particles.forEach((p, i) => {
+        if (i === 0) {
+          ctx.moveTo(p.x, p.y);
+        } else {
+          ctx.lineTo(p.x, p.y);
+        }
+      });
+
+      ctx.strokeStyle = gradient;
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+
+      // Individual gold links
+      for (let i = 0; i < particles.length - 1; i += 2) {
+        const p = particles[i];
+        const next = particles[i + 1];
+
+        const angle = Math.atan2(next.y - p.y, next.x - p.x);
+
+        ctx.save();
+
+        ctx.translate(p.x, p.y);
+        ctx.rotate(angle);
+
+        ctx.beginPath();
+
+        ctx.ellipse(0, 0, 5, 3, 0, 0, Math.PI * 2);
+
+        ctx.strokeStyle = '#fff0a0';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.restore();
+      }
     }
 
-  }
+    // Animation loop
+    function animate() {
+      ctx.clearRect(0, 0, width, height);
 
-  // Animation loop
-  function animate() {
+      updatePhysics();
 
-    ctx.clearRect(0, 0, width, height);
+      drawChain();
 
-    updatePhysics();
+      requestAnimationFrame(animate);
+    }
 
-    drawChain();
+    // Start
+    window.addEventListener('resize', resizeCanvas);
 
-    requestAnimationFrame(animate);
+    resizeCanvas();
 
-  }
-
-  // Start
-  window.addEventListener("resize", resizeCanvas);
-
-  resizeCanvas();
-
-  animate();
-
-});
-
+    animate();
+  });
 </script>
