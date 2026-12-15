@@ -1655,3 +1655,257 @@
   "presets": [{ "name": "Circular Product Designer" }]
 }
 {% endschema %}
+
+
+
+<style>
+  .gold-chain-animation {
+    width: 100%;
+    height: 600px;
+    position: relative;
+    overflow: hidden;
+    background: #f5f3ef;
+  }
+
+  #goldChainCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  @media(max-width: 767px) {
+    .gold-chain-animation {
+      height: 480px;
+    }
+  }
+</style>
+
+<div class="gold-chain-animation">
+  <canvas id="goldChainCanvas"></canvas>
+</div>
+
+<script>
+(function () {
+
+  const canvas = document.getElementById("goldChainCanvas");
+  if (!canvas) return;
+
+  const ctx = canvas.getContext("2d");
+
+  const particleCount = 120;
+
+  let particles = [];
+  let width;
+  let height;
+  let chainLength;
+
+  const gravity = 0.35;
+  const friction = 0.985;
+  const iterations = 15;
+
+  let settled = false;
+
+  function resizeCanvas() {
+
+    const dpr = window.devicePixelRatio || 1;
+
+    width = canvas.clientWidth;
+    height = canvas.clientHeight;
+
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    initializeChain();
+  }
+
+  function initializeChain() {
+
+    particles = [];
+
+    const leftX = width * 0.15;
+    const rightX = width * 0.85;
+    const startY = height * 0.20;
+
+    chainLength = (rightX - leftX) / (particleCount - 1);
+
+    // Pre-shaped natural U curve
+    const sag = height * 0.27;
+
+    for (let i = 0; i < particleCount; i++) {
+
+      const t = i / (particleCount - 1);
+
+      const x = leftX + (rightX - leftX) * t;
+
+      const y = startY + sag * Math.sin(t * Math.PI);
+
+      particles.push({
+        x: x,
+        y: y,
+        oldX: x,
+        oldY: y,
+        pinned: i === 0 || i === particleCount - 1
+      });
+
+    }
+
+    // Settle immediately without an initial falling animation
+    for (let i = 0; i < iterations; i++) {
+      solveConstraints();
+    }
+
+    particles.forEach(p => {
+      p.oldX = p.x;
+      p.oldY = p.y;
+    });
+
+    settled = true;
+  }
+
+  function solveConstraints() {
+
+    for (let j = 0; j < iterations; j++) {
+
+      for (let i = 0; i < particles.length - 1; i++) {
+
+        const p1 = particles[i];
+        const p2 = particles[i + 1];
+
+        const dx = p2.x - p1.x;
+        const dy = p2.y - p1.y;
+
+        const distance = Math.sqrt(dx * dx + dy * dy);
+
+        if (distance === 0) continue;
+
+        const difference = (distance - chainLength) / distance;
+
+        const offsetX = dx * difference * 0.5;
+        const offsetY = dy * difference * 0.5;
+
+        if (!p1.pinned) {
+          p1.x += offsetX;
+          p1.y += offsetY;
+        }
+
+        if (!p2.pinned) {
+          p2.x -= offsetX;
+          p2.y -= offsetY;
+        }
+      }
+
+      // Keep both endpoints fixed
+      particles[0].x = width * 0.15;
+      particles[0].y = height * 0.20;
+
+      particles[particles.length - 1].x = width * 0.85;
+      particles[particles.length - 1].y = height * 0.20;
+
+    }
+  }
+
+  function drawChain() {
+
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    // Gold shadow
+    ctx.beginPath();
+
+    particles.forEach((p, i) => {
+      if (i === 0) ctx.moveTo(p.x, p.y + 3);
+      else ctx.lineTo(p.x, p.y + 3);
+    });
+
+    ctx.strokeStyle = "rgba(0,0,0,0.16)";
+    ctx.lineWidth = 9;
+    ctx.stroke();
+
+    // Gold base
+    ctx.beginPath();
+
+    particles.forEach((p, i) => {
+      if (i === 0) ctx.moveTo(p.x, p.y);
+      else ctx.lineTo(p.x, p.y);
+    });
+
+    ctx.strokeStyle = "#956000";
+    ctx.lineWidth = 8;
+    ctx.stroke();
+
+    // Gold gradient
+    const gradient = ctx.createLinearGradient(0, 0, 0, height);
+
+    gradient.addColorStop(0, "#fff4a5");
+    gradient.addColorStop(0.3, "#ffda46");
+    gradient.addColorStop(0.6, "#c58b12");
+    gradient.addColorStop(1, "#ffe58b");
+
+    ctx.beginPath();
+
+    particles.forEach((p, i) => {
+      if (i === 0) ctx.moveTo(p.x, p.y);
+      else ctx.lineTo(p.x, p.y);
+    });
+
+    ctx.strokeStyle = gradient;
+    ctx.lineWidth = 5;
+    ctx.stroke();
+
+    // Individual chain links
+    particles.forEach((p, i) => {
+
+      if (i % 2 !== 0 || i === particles.length - 1) return;
+
+      const next = particles[i + 1];
+
+      const angle = Math.atan2(
+        next.y - p.y,
+        next.x - p.x
+      );
+
+      ctx.save();
+
+      ctx.translate(p.x, p.y);
+      ctx.rotate(angle);
+
+      ctx.beginPath();
+
+      ctx.ellipse(
+        0, 0,
+        5, 3,
+        0,
+        0,
+        Math.PI * 2
+      );
+
+      ctx.strokeStyle = "#fff1a0";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.restore();
+
+    });
+
+  }
+
+  function animate() {
+
+    ctx.clearRect(0, 0, width, height);
+
+    drawChain();
+
+    // No endpoint circles and no falling animation.
+    // Both endpoints remain fixed.
+
+  }
+
+  window.addEventListener("resize", resizeCanvas);
+
+  resizeCanvas();
+  animate();
+
+})();
+</script>
